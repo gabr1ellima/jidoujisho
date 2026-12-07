@@ -3325,6 +3325,17 @@ class AppModel with ChangeNotifier {
         !isPlayerListeningComprehensionMode);
   }
 
+  /// Whether a translation (second) subtitle line is picked automatically
+  /// when a video opens. Remembers the user's last choice in the player.
+  bool get isPlayerTranslationEnabled {
+    return _preferences.get('player_translation_enabled', defaultValue: true);
+  }
+
+  /// Remember whether the translation subtitle line should be shown.
+  void setPlayerTranslationEnabled(bool value) async {
+    await _preferences.put('player_translation_enabled', value);
+  }
+
   /// Whether the translation (second) subtitle line is blurred until tapped.
   bool get isPlayerTranslationBlurred {
     return _preferences.get('player_translation_blurred', defaultValue: true);

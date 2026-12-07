@@ -2070,6 +2070,10 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
   /// Picks a subtitle track that is likely a translation of the main one.
   SubtitleItem? guessTranslationSubtitle() {
+    /// The user switched the translation line off: keep it off.
+    if (!appModel.isPlayerTranslationEnabled) {
+      return null;
+    }
     if (_subtitleItems.length < 2) {
       return null;
     }
@@ -2120,6 +2124,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           icon: Icons.translate,
           active: _secondarySubtitleItem == item,
           action: () {
+            appModel.setPlayerTranslationEnabled(true);
             _secondarySubtitleItem = item;
             if (!item.controller.initialized) {
               item.controller.initial();
@@ -2134,10 +2139,11 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
     options.add(
       JidoujishoBottomSheetOption(
-        label: 'Translation subtitle - None',
+        label: 'Translation subtitle - None (remembered for next videos)',
         icon: Icons.subtitles_off_outlined,
         active: _secondarySubtitleItem == null,
         action: () {
+          appModel.setPlayerTranslationEnabled(false);
           _secondarySubtitleItem = null;
           _secondarySubtitle.value = null;
           refreshSubtitleWidget();
