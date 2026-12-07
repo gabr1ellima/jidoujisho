@@ -62,26 +62,49 @@ class DictionaryTag {
   /// Get the color for this tag based on its category.
   @ignore
   Color get color {
-    switch (category) {
-      case 'name':
-        return const Color(0xffd46a6a);
-      case 'expression':
-        return const Color(0xffff4d4d);
-      case 'popular':
-        return const Color(0xff550000);
-      case 'partOfSpeech':
-        return const Color(0xff565656);
-      case 'archaism':
-        return const Color(0xFF616161);
-      case 'dictionary':
-        return const Color(0xffa15151);
-      case 'frequency':
-        return const Color(0xffd46a6a);
-      case 'frequent':
-        return const Color(0xff801515);
+    /// Grammatical gender and aspect get their own colours, a common aid
+    /// for learners of Russian and other inflected languages.
+    switch (name) {
+      case 'masc':
+        return const Color(0xFF2F6FD6);
+      case 'fem':
+        return const Color(0xFFD6457A);
+      case 'neutro':
+        return const Color(0xFF2E9E6B);
+      case 'm/f':
+        return const Color(0xFF7E57C2);
+      case 'imperf':
+        return const Color(0xFFC2741B);
+      case 'perf':
+        return const Color(0xFF8E5BB5);
+      case 'imperf/perf':
+        return const Color(0xFFA0658A);
+      case 'forma':
+        return const Color(0xFF8A97B4);
     }
 
-    return const Color(0xFF616161);
+    switch (category) {
+      case 'name':
+        return const Color(0xFF8E5BB5);
+      case 'expression':
+        return const Color(0xFF2E7D6B);
+      case 'popular':
+        return const Color(0xFFD08A1C);
+      case 'partOfSpeech':
+        return const Color(0xFF274A83);
+      case 'archaism':
+        return const Color(0xFF7A869A);
+      case 'dictionary':
+        return const Color(0xFF0A1730);
+      case 'frequency':
+        return const Color(0xFFC2741B);
+      case 'frequent':
+        return const Color(0xFFB5651D);
+      case 'search':
+        return const Color(0xFF8A97B4);
+    }
+
+    return const Color(0xFF7A869A);
   }
 
   /// A value is yielded from a single key.

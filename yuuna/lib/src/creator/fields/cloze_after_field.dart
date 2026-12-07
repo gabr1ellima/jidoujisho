@@ -13,7 +13,7 @@ class ClozeAfterField extends Field {
           label: 'Cloze After',
           description: 'Text after highlighted text in a sentence. '
               'Empty if nothing is highlighted.',
-          icon: Icons.keyboard_double_arrow_right,
+          icon: Icons.keyboard_double_arrow_right_rounded,
         );
 
   /// Get the singleton instance of this field.

@@ -94,7 +94,7 @@ class _MokuroCatalogManageDialogPageState
         bottom: Spacing.of(context).spaces.normal,
       ),
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.bookmark,
+        icon: Icons.bookmark_rounded,
         message: t.no_catalogs_listed,
       ),
     );
@@ -157,7 +157,7 @@ class _MokuroCatalogManageDialogPageState
           type: MaterialType.transparency,
           child: ListTile(
             selected: _selectedOrder == catalog.order,
-            leading: const Icon(Icons.bookmark),
+            leading: const Icon(Icons.bookmark_rounded),
             title: Row(
               children: [
                 Expanded(
@@ -212,7 +212,7 @@ class _MokuroCatalogManageDialogPageState
               width: 30,
               alignment: Alignment.center,
               child: Icon(
-                Icons.more_vert,
+                Icons.more_vert_rounded,
                 color: theme.iconTheme.color,
                 size: 24,
               ),
@@ -266,7 +266,7 @@ class _MokuroCatalogManageDialogPageState
     return [
       buildPopupItem(
         label: t.options_edit,
-        icon: Icons.edit,
+        icon: Icons.edit_rounded,
         action: () async {
           await showDialog(
             context: context,
@@ -277,7 +277,7 @@ class _MokuroCatalogManageDialogPageState
       ),
       buildPopupItem(
         label: t.options_delete,
-        icon: Icons.delete,
+        icon: Icons.delete_rounded,
         action: () {
           showCatalogDeleteDialog(catalog);
         },

@@ -17,7 +17,7 @@ class CropImageEnhancement extends ImageEnhancement {
           uniqueKey: key,
           label: 'Crop Image',
           description: 'Crop the current selected image.',
-          icon: Icons.crop,
+          icon: Icons.crop_rounded,
           field: ImageField.instance,
         );
 

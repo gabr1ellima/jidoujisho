@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yuuna/src/utils/linguify_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yuuna/creator.dart';
 import 'package:yuuna/dictionary.dart';
@@ -13,7 +14,7 @@ class AddToStashAction extends QuickAction {
           label: 'Add To Stash',
           description:
               'Quickly save the headword of a dictionary entry to the Stash.',
-          icon: Icons.bookmark_add,
+          icon: Icons.bookmark_add_rounded,
         );
 
   /// Used to identify this enhancement and to allow a constant value for the
@@ -26,7 +27,7 @@ class AddToStashAction extends QuickAction {
     required DictionaryHeading heading,
   }) async {
     if (appModel.isTermInStash(heading.term)) {
-      return Colors.red;
+      return LinguifyColors.goldDeep;
     } else {
       return null;
     }

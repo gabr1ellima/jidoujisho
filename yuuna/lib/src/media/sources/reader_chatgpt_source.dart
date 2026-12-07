@@ -80,7 +80,7 @@ class ReaderChatgptSource extends ReaderMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.api_key,
-        icon: Icons.key,
+        icon: Icons.key_rounded,
         onTap: () async {
           await showDialog(
             context: context,
@@ -102,7 +102,7 @@ class ReaderChatgptSource extends ReaderMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.clear_message_title,
-        icon: Icons.clear_all,
+        icon: Icons.clear_all_rounded,
         onTap: () {
           showClearPrompt(
             appModel: appModel,

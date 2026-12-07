@@ -67,7 +67,7 @@ class PlayerYoutubeSource extends PlayerMediaSource {
           uniqueKey: 'player_youtube',
           sourceName: 'YouTube',
           description: 'Search and watch videos from YouTube.',
-          icon: Icons.smart_display,
+          icon: Icons.smart_display_rounded,
           implementsSearch: true,
           implementsHistory: true,
         );
@@ -167,7 +167,7 @@ class PlayerYoutubeSource extends PlayerMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.trending,
-        icon: Icons.whatshot,
+        icon: Icons.whatshot_rounded,
         onTap: () => showTrendingVideos(
           context: context,
           appModel: appModel,
@@ -194,8 +194,8 @@ class PlayerYoutubeSource extends PlayerMediaSource {
           return JidoujishoIconButton(
             size: Theme.of(context).textTheme.titleLarge?.fontSize,
             tooltip: t.caption_filter,
-            enabledColor: value ? Colors.red : null,
-            icon: Icons.closed_caption,
+            enabledColor: value ? LinguifyColors.goldDeep : null,
+            icon: Icons.closed_caption_rounded,
             onTap: () {
               toggleCaptionFilter();
               notifier.value = !value;

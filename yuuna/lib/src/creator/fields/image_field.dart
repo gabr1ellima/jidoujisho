@@ -19,7 +19,7 @@ class ImageField extends ImageExportField {
           label: 'Image',
           description: 'Visual supplement. Text field can be used to enter'
               ' search terms for image sources.',
-          icon: Icons.image,
+          icon: Icons.image_rounded,
         );
 
   /// Get the singleton instance of this field.

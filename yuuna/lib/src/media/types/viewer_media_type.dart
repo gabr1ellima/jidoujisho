@@ -8,7 +8,7 @@ class ViewerMediaType extends MediaType {
   ViewerMediaType._privateConstructor()
       : super(
           uniqueKey: 'viewer_media_type',
-          icon: Icons.photo_library,
+          icon: Icons.photo_library_rounded,
           outlinedIcon: Icons.photo_library_outlined,
         );
 

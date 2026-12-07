@@ -237,7 +237,7 @@ class _RecursiveDictionaryPageState
       showIfClosed: false,
       child: JidoujishoIconButton(
         tooltip: t.back,
-        icon: Icons.arrow_back,
+        icon: Icons.arrow_back_rounded,
         onTap: () async {
           if (widget.killOnPop) {
             appModel.shutdown();
@@ -299,7 +299,7 @@ class _RecursiveDictionaryPageState
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.text_segmentation,
-        icon: Icons.account_tree,
+        icon: Icons.account_tree_rounded,
         onTap: () async {
           await appModel.openTextSegmentationDialog(
             sourceText: _controller.query,
@@ -324,7 +324,7 @@ class _RecursiveDictionaryPageState
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.card_creator,
-        icon: Icons.note_add,
+        icon: Icons.note_add_rounded,
         onTap: () {
           appModel.openCreator(
             killOnPop: false,
@@ -351,7 +351,7 @@ class _RecursiveDictionaryPageState
       child: JidoujishoIconButton(
         size: textTheme.titleLarge?.fontSize,
         tooltip: t.clear,
-        icon: Icons.manage_search,
+        icon: Icons.manage_search_rounded,
         onTap: showDeleteSearchHistoryPrompt,
       ),
     );
@@ -507,7 +507,7 @@ class _RecursiveDictionaryPageState
   Widget buildEnterSearchTermPlaceholderMessage() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.search,
+        icon: Icons.search_rounded,
         message: t.enter_search_term,
       ),
     );
@@ -525,7 +525,7 @@ class _RecursiveDictionaryPageState
   Widget buildNoSearchResultsPlaceholderMessage() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.search_off,
+        icon: Icons.search_off_rounded,
         message: t.no_search_results,
       ),
     );

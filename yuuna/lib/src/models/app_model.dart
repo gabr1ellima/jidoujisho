@@ -428,88 +428,204 @@ class AppModel with ChangeNotifier {
         labelSmall: textStyle,
       );
 
-  /// Shows when the current mode is a light theme.
-  ThemeData get theme => ThemeData(
-        scaffoldBackgroundColor: Colors.white,
-        unselectedWidgetColor: Colors.black54,
-        textTheme: textTheme,
-        appBarTheme: const AppBarTheme(
+  /// Shows when the current mode is a light theme. Linguify brand: soft
+  /// white background, navy text and controls, gold accents, rounded shapes.
+  ThemeData get theme {
+    const RoundedRectangleBorder rounded = RoundedRectangleBorder(
+      borderRadius:
+          BorderRadius.all(Radius.circular(LinguifyColors.radiusMedium)),
+    );
+    TextTheme inkText = textTheme.apply(
+      bodyColor: LinguifyColors.ink,
+      displayColor: LinguifyColors.ink,
+    );
+
+    return ThemeData(
+      scaffoldBackgroundColor: LinguifyColors.background,
+      unselectedWidgetColor: LinguifyColors.inkMuted,
+      textTheme: inkText,
+      primaryColor: LinguifyColors.navy,
+      iconTheme: const IconThemeData(color: LinguifyColors.navy),
+      appBarTheme: const AppBarTheme(
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        backgroundColor: LinguifyColors.background,
+        foregroundColor: LinguifyColors.ink,
+        surfaceTintColor: Colors.transparent,
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: MaterialStateColor.resolveWith((states) {
+          return states.contains(MaterialState.selected)
+              ? LinguifyColors.gold
+              : Colors.white;
+        }),
+        trackColor: MaterialStateColor.resolveWith((states) {
+          return states.contains(MaterialState.selected)
+              ? LinguifyColors.navy800
+              : LinguifyColors.outline;
+        }),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: MaterialStateColor.resolveWith((states) {
+          return states.contains(MaterialState.selected)
+              ? LinguifyColors.navy800
+              : Colors.transparent;
+        }),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(5)),
+        ),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: MaterialStateColor.resolveWith((states) {
+          return states.contains(MaterialState.selected)
+              ? LinguifyColors.navy800
+              : LinguifyColors.inkMuted;
+        }),
+      ),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        elevation: 0,
+        type: BottomNavigationBarType.fixed,
+        selectedLabelStyle: textTheme.labelSmall,
+        unselectedLabelStyle: textTheme.labelSmall,
+        showSelectedLabels: true,
+        showUnselectedLabels: true,
+        backgroundColor: LinguifyColors.surface,
+        selectedItemColor: LinguifyColors.navy,
+        unselectedItemColor: LinguifyColors.inkMuted,
+      ),
+      popupMenuTheme: const PopupMenuThemeData(
+        color: LinguifyColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shape: rounded,
+      ),
+      dialogTheme: const DialogTheme(
+        backgroundColor: LinguifyColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.all(Radius.circular(LinguifyColors.radiusLarge)),
+        ),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: LinguifyColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+              top: Radius.circular(LinguifyColors.radiusLarge)),
+        ),
+      ),
+      cardTheme: const CardTheme(
+        color: LinguifyColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: LinguifyColors.outline),
+          borderRadius:
+              BorderRadius.all(Radius.circular(LinguifyColors.radiusMedium)),
+        ),
+      ),
+      chipTheme: const ChipThemeData(
+        shape: StadiumBorder(),
+        side: BorderSide(color: LinguifyColors.outline),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: LinguifyColors.navy,
+        shape: rounded,
+      ),
+      cardColor: LinguifyColors.surface,
+      dividerColor: LinguifyColors.outline,
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: LinguifyColors.navy,
+          shape: rounded,
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: LinguifyColors.navy,
+          foregroundColor: Colors.white,
           elevation: 0,
-          centerTitle: false,
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
+          shape: rounded,
         ),
-        switchTheme: SwitchThemeData(
-          thumbColor: MaterialStateColor.resolveWith((states) {
-            return states.contains(MaterialState.selected)
-                ? Colors.red
-                : Colors.white;
-          }),
-          trackColor: MaterialStateColor.resolveWith((states) {
-            return states.contains(MaterialState.selected)
-                ? Colors.red.withOpacity(0.5)
-                : Colors.grey;
-          }),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: LinguifyColors.navy,
+          side: const BorderSide(color: LinguifyColors.outline),
+          shape: rounded,
         ),
-        bottomNavigationBarTheme: BottomNavigationBarThemeData(
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-          selectedLabelStyle: textTheme.labelSmall,
-          unselectedLabelStyle: textTheme.labelSmall,
-          showSelectedLabels: true,
-          showUnselectedLabels: true,
-          backgroundColor: Colors.white,
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: LinguifyColors.navy,
+        foregroundColor: Colors.white,
+        shape: rounded,
+      ),
+      listTileTheme: const ListTileThemeData(
+        dense: true,
+        selectedTileColor: Color(0xFFFFF4E0),
+        selectedColor: LinguifyColors.navy,
+        iconColor: LinguifyColors.navy,
+        textColor: LinguifyColors.ink,
+        horizontalTitleGap: 0,
+        shape: rounded,
+      ),
+      inputDecorationTheme: const InputDecorationTheme(
+        filled: true,
+        fillColor: LinguifyColors.surface,
+        isDense: true,
+        border: OutlineInputBorder(
+          borderRadius:
+              BorderRadius.all(Radius.circular(LinguifyColors.radiusSmall)),
+          borderSide: BorderSide(color: LinguifyColors.outline),
         ),
-        popupMenuTheme: const PopupMenuThemeData(
-          color: Colors.white,
-          shape: RoundedRectangleBorder(),
+        enabledBorder: OutlineInputBorder(
+          borderRadius:
+              BorderRadius.all(Radius.circular(LinguifyColors.radiusSmall)),
+          borderSide: BorderSide(color: LinguifyColors.outline),
         ),
-        dialogTheme: const DialogTheme(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(),
+        focusedBorder: OutlineInputBorder(
+          borderRadius:
+              BorderRadius.all(Radius.circular(LinguifyColors.radiusSmall)),
+          borderSide: BorderSide(color: LinguifyColors.navy600, width: 1.5),
         ),
-        cardColor: Colors.white,
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(
-            foregroundColor: Colors.black,
-          ),
-        ),
-        listTileTheme: ListTileThemeData(
-          dense: true,
-          selectedTileColor: Colors.grey.shade300,
-          selectedColor: Colors.black,
-          horizontalTitleGap: 0,
-        ),
-        inputDecorationTheme: const InputDecorationTheme(
-          enabledBorder: UnderlineInputBorder(
-            borderSide: BorderSide(
-              color: Colors.black54,
-            ),
-          ),
-          focusedBorder: UnderlineInputBorder(
-            borderSide: BorderSide(color: Colors.red),
-          ),
-        ),
-        scrollbarTheme: ScrollbarThemeData(
-          thickness: MaterialStateProperty.all(3),
-          thumbVisibility: MaterialStateProperty.all(true),
-        ),
-        sliderTheme: const SliderThemeData(
-          thumbColor: Colors.red,
-          activeTrackColor: Colors.red,
-          inactiveTrackColor: Colors.grey,
-          trackShape: RectangularSliderTrackShape(),
-          trackHeight: 2,
-          thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
-        ),
-        colorScheme: ColorScheme.fromSwatch()
-            .copyWith(
-              primary: Colors.red,
-              secondary: Colors.red,
-              brightness: Brightness.light,
-            )
-            .copyWith(background: Colors.white),
-      );
+      ),
+      textSelectionTheme: const TextSelectionThemeData(
+        cursorColor: LinguifyColors.navy,
+        selectionColor: LinguifyColors.gold300,
+        selectionHandleColor: LinguifyColors.gold,
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: LinguifyColors.gold,
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: MaterialStateProperty.all(3),
+        thumbVisibility: MaterialStateProperty.all(true),
+        radius: const Radius.circular(3),
+      ),
+      sliderTheme: const SliderThemeData(
+        thumbColor: LinguifyColors.gold,
+        activeTrackColor: LinguifyColors.gold,
+        inactiveTrackColor: LinguifyColors.outline,
+        trackShape: RoundedRectSliderTrackShape(),
+        trackHeight: 3,
+        thumbShape: RoundSliderThumbShape(enabledThumbRadius: 7),
+      ),
+      colorScheme: ColorScheme.fromSwatch()
+          .copyWith(
+            primary: LinguifyColors.navy,
+            onPrimary: Colors.white,
+            secondary: LinguifyColors.gold,
+            onSecondary: LinguifyColors.navy,
+            surface: LinguifyColors.surface,
+            onSurface: LinguifyColors.ink,
+            brightness: Brightness.light,
+          )
+          .copyWith(background: LinguifyColors.background),
+    );
+  }
 
   /// Shows when the current mode is a dark theme.
   ThemeData get darkTheme => ThemeData(
@@ -1041,7 +1157,7 @@ class AppModel with ChangeNotifier {
 
     List<BrowserBookmark> defaultBookmarks = [
       BrowserBookmark(
-          name: 'jidoujisho',
+          name: 'Linguify (based on jidoujisho)',
           url: 'https://github.com/arianneorpilla/jidoujisho'),
       BrowserBookmark(name: 'Google', url: 'https://google.com/'),
       BrowserBookmark(name: 'DuckDuckGo', url: 'https://duckduckgo.com/'),
@@ -1068,9 +1184,9 @@ class AppModel with ChangeNotifier {
         await ExternalPath.getExternalStoragePublicDirectory(
             ExternalPath.DIRECTORY_DCIM);
     try {
-      String directoryPath = path.join(publicDirectory, 'jidoujisho');
+      String directoryPath = path.join(publicDirectory, 'Linguify');
       String noMediaFilePath =
-          path.join(publicDirectory, 'jidoujisho', '.nomedia');
+          path.join(publicDirectory, 'Linguify', '.nomedia');
 
       Directory jidoujishoDirectory = Directory(directoryPath);
       File noMediaFile = File(noMediaFilePath);
@@ -1245,13 +1361,9 @@ class AppModel with ChangeNotifier {
   }
 
   /// Get whether or not the current theme is dark mode.
-  bool get isDarkMode {
-    bool isDarkMode = _preferences.get('is_dark_mode',
-        defaultValue:
-            WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-                Brightness.dark);
-    return isDarkMode;
-  }
+  /// Linguify uses the light theme only for now (dark mode kept in code for
+  /// a later version).
+  bool get isDarkMode => false;
 
   /// Toggle between light and dark mode.
   void toggleDarkMode() async {
@@ -2080,7 +2192,7 @@ class AppModel with ChangeNotifier {
 
       String timestamp =
           intl.DateFormat('yyyyMMddTkkmmss').format(DateTime.now());
-      String preferredName = 'jidoujisho-$timestamp';
+      String preferredName = 'linguify-$timestamp';
 
       String? imageFileName;
       if (exportFile.existsSync()) {
@@ -2101,7 +2213,7 @@ class AppModel with ChangeNotifier {
 
       String timestamp =
           intl.DateFormat('yyyyMMddTkkmmss').format(DateTime.now());
-      String preferredName = 'jidoujisho-$timestamp';
+      String preferredName = 'linguify-$timestamp';
 
       String? audioFileName;
       if (exportFile.existsSync()) {
@@ -3455,7 +3567,7 @@ class AppModel with ChangeNotifier {
       ),
       config: const ag.AudioServiceConfig(
         androidNotificationChannelId: 'app.arianneorpilla.yuuna.channel.audio',
-        androidNotificationChannelName: 'jidoujisho',
+        androidNotificationChannelName: 'Linguify',
         androidNotificationIcon: 'drawable/splash',
         notificationColor: Colors.black,
         fastForwardInterval: Duration(seconds: 5),

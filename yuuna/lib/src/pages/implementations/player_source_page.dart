@@ -1301,10 +1301,10 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           child: JidoujishoIconButton(
             size: 24,
             icon: ended
-                ? Icons.replay
+                ? Icons.replay_rounded
                 : playing
-                    ? Icons.pause
-                    : Icons.play_arrow,
+                    ? Icons.pause_rounded
+                    : Icons.play_arrow_rounded,
             tooltip: ended
                 ? t.replay
                 : playing
@@ -1322,14 +1322,14 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   /// This gets the icon for the central play/pause button.
   Widget getCentralIcon() {
     if (_playerController.value.isEnded) {
-      return const Icon(Icons.replay, size: 32);
+      return const Icon(Icons.replay_rounded, size: 32);
     } else {
       if (!_playerController.value.isInitialized) {
-        return const Icon(Icons.play_arrow, color: Colors.transparent);
+        return const Icon(Icons.play_arrow_rounded, color: Colors.transparent);
       }
 
       if (!_playerController.value.isPlaying) {
-        return const Icon(Icons.play_arrow);
+        return const Icon(Icons.play_arrow_rounded);
       }
 
       return AnimatedIcon(
@@ -1439,7 +1439,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
                   '${getPositionText()} / ${getDurationText()}',
                   style: TextStyle(
                     color: (shadowingSubtitle != null)
-                        ? Colors.red
+                        ? LinguifyColors.goldDeep
                         : appModel.isDarkMode
                             ? Colors.white
                             : Colors.black,
@@ -1477,7 +1477,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
         return Expanded(
           child: Slider(
-            activeColor: Colors.red,
+            activeColor: LinguifyColors.goldDeep,
             inactiveColor: Theme.of(context).unselectedWidgetColor,
             value: sliderValue,
             max: (!validPosition || isEnded)
@@ -1542,7 +1542,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       color: Colors.transparent,
       child: JidoujishoIconButton(
         size: 24,
-        icon: Icons.perm_media,
+        icon: Icons.perm_media_rounded,
         tooltip: t.pick_video_file,
         onTap: () async {
           bool shouldResume = !_dialogSmartPaused;
@@ -1584,7 +1584,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       color: Colors.transparent,
       child: JidoujishoIconButton(
         size: 24,
-        icon: Icons.video_settings,
+        icon: Icons.video_settings_rounded,
         tooltip: t.change_quality,
         onTap: () async {
           StreamManifest manifest = source.getStreamManifest(widget.item!);
@@ -1755,7 +1755,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       ),
       JidoujishoBottomSheetOption(
         label: 'Translation subtitle (second line)',
-        icon: Icons.translate,
+        icon: Icons.translate_rounded,
         action: () async {
           Map<int, String> subtitleEmbeddedTracks =
               await _playerController.getSpuTracks();
@@ -1784,8 +1784,8 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
             ? 'Translation: blurred until tapped'
             : 'Translation: always visible',
         icon: appModel.isPlayerTranslationBlurred
-            ? Icons.blur_on
-            : Icons.blur_off,
+            ? Icons.blur_on_rounded
+            : Icons.blur_off_rounded,
         action: () async {
           appModel.togglePlayerTranslationBlurred();
           _secondaryRevealed.value = false;
@@ -1794,7 +1794,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       ),
       JidoujishoBottomSheetOption(
         label: t.player_align_subtitle_transcript,
-        icon: Icons.timer,
+        icon: Icons.timer_rounded,
         action: () async {
           final navigator = Navigator.of(context);
           clearDictionaryResult();
@@ -1869,7 +1869,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       ),
       JidoujishoBottomSheetOption(
         label: t.player_option_subtitle_appearance,
-        icon: Icons.text_fields,
+        icon: Icons.text_fields_rounded,
         action: () async {
           bool shouldResume = !_dialogSmartPaused;
           await dialogSmartPause();
@@ -1903,7 +1903,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       ),
       JidoujishoBottomSheetOption(
         label: t.player_option_load_subtitles,
-        icon: Icons.upload_file,
+        icon: Icons.upload_file_rounded,
         action: () async {
           bool shouldResume = !_dialogSmartPaused;
           await dialogSmartPause();
@@ -2140,7 +2140,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       options.add(
         JidoujishoBottomSheetOption(
           label: getSubtitleLabel(item: item, embeddedTracks: embeddedTracks),
-          icon: Icons.translate,
+          icon: Icons.translate_rounded,
           active: _secondarySubtitleItem == item,
           action: () {
             appModel.setPlayerTranslationEnabled(true);
@@ -2179,7 +2179,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       color: Colors.transparent,
       child: JidoujishoIconButton(
         size: 24,
-        icon: Icons.more_vert,
+        icon: Icons.more_vert_rounded,
         tooltip: t.show_options,
         onTap: () async {
           await showModalBottomSheet(
@@ -2204,9 +2204,9 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     };
 
     Map<PlaybackMode, IconData> playbackModeByIcon = {
-      PlaybackMode.normalPlayback: Icons.play_arrow,
-      PlaybackMode.condensedPlayback: Icons.skip_next,
-      PlaybackMode.autoPausePlayback: Icons.pause,
+      PlaybackMode.normalPlayback: Icons.play_arrow_rounded,
+      PlaybackMode.condensedPlayback: Icons.skip_next_rounded,
+      PlaybackMode.autoPausePlayback: Icons.pause_rounded,
     };
 
     return [
@@ -2246,8 +2246,8 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       JidoujishoBottomSheetOption(
         label: t.player_option_listening_comprehension,
         icon: appModel.isPlayerListeningComprehensionMode
-            ? Icons.hearing
-            : Icons.hearing_disabled,
+            ? Icons.hearing_rounded
+            : Icons.hearing_disabled_rounded,
         active: appModel.isPlayerListeningComprehensionMode,
         action: () async {
           appModel.togglePlayerListeningComprehensionMode();
@@ -2257,8 +2257,8 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       JidoujishoBottomSheetOption(
         label: t.player_change_player_orientation,
         icon: appModel.isPlayerOrientationPortrait
-            ? Icons.stay_current_landscape
-            : Icons.stay_current_portrait,
+            ? Icons.stay_current_landscape_rounded
+            : Icons.stay_current_portrait_rounded,
         action: () async {
           appModel.togglePlayerOrientationPortrait();
 
@@ -2278,7 +2278,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       JidoujishoBottomSheetOption(
         label: t.stretch_to_fill_screen,
         icon: appModel.isStretchToFill
-            ? Icons.fit_screen
+            ? Icons.fit_screen_rounded
             : Icons.fit_screen_outlined,
         active: appModel.isStretchToFill,
         action: () async {
@@ -2299,14 +2299,14 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       ),
       JidoujishoBottomSheetOption(
         label: t.player_option_share_subtitle,
-        icon: Icons.share,
+        icon: Icons.share_rounded,
         action: () async {
           await Share.share(getNearestSubtitle()?.data ?? '');
         },
       ),
       JidoujishoBottomSheetOption(
         label: t.player_option_export,
-        icon: Icons.mobile_screen_share,
+        icon: Icons.mobile_screen_share_rounded,
         action: () async {
           List<Subtitle> subtitles = [];
           Subtitle? singleSubtitle = getNearestSubtitle();
@@ -2929,7 +2929,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       rootDirectories: await appModel
           .getFilePickerDirectoriesForMediaType(PlayerMediaType.instance),
       fsType: FilesystemType.file,
-      folderIconColor: Colors.red,
+      folderIconColor: LinguifyColors.goldDeep,
       themeData: themeData,
     );
 

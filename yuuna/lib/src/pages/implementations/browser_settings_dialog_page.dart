@@ -147,7 +147,7 @@ class _BrowserSettingsDialogPageState extends BasePageState {
             source.setHostsText('');
             FocusScope.of(context).unfocus();
           },
-          icon: Icons.clear,
+          icon: Icons.clear_rounded,
         ),
         labelText: t.ad_block_hosts,
       ),

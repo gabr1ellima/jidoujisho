@@ -254,7 +254,7 @@ class _StringsEn implements BaseTranslations<AppLocale, _StringsEn> {
 	String get dialog_content_dictionary_delete => 'Deleting a single dictionary may take longer than clearing the entire dictionary database. This will also clear all search results in history.';
 	String get delete_dictionary_data => 'Clearing all dictionary data...';
 	String dictionary_tag({required Object name}) => 'Imported from ${name}';
-	String get legalese => 'A full-featured immersion language learning suite for mobile.\n\nOriginally built for the Japanese language learning community by Arianne Orpilla. Logo by suzy and Aaron Marbella.\n\njidoujisho is free and open source software. See the project repository for a comprehensive list of other licenses and attribution notices. Enjoying the application? Help out by providing feedback, making a donation, reporting issues or contributing improvements on GitHub.';
+	String get legalese => 'Linguify — learn languages with the stories you already love.\n\nBased on jidoujisho, originally built for the Japanese language learning community by Arianne Orpilla. Linguify is free and open source software under the GPL-3.0 license, like jidoujisho. See the project repository for a comprehensive list of other licenses and attribution notices. Enjoying the application? Help out by providing feedback, making a donation, reporting issues or contributing improvements on GitHub.';
 	String get same_name_dictionary_found => 'Dictionary with same name found.';
 	String import_file_extension_invalid({required Object extensions}) => 'This format expects files with the following extensions: ${extensions}';
 	String get field_label_empty => 'Empty';
@@ -447,7 +447,7 @@ class _StringsEn implements BaseTranslations<AppLocale, _StringsEn> {
 	String get error_export_media_ankidroid => 'There was an error in exporting media to AnkiDroid.';
 	String get error_add_note => 'There was an error in adding a note to AnkiDroid.';
 	String get first_time_setup => 'First-Time Setup';
-	String get first_time_setup_description => 'Welcome to jidoujisho! Set your target language and a default profile will be tailored for you. You can change this later at anytime.';
+	String get first_time_setup_description => 'Welcome to Linguify! Set your target language and a default profile will be tailored for you. You can change this later at anytime.';
 	String get maximum_entries => 'Maximum dictionary entry query limit';
 	String get maximum_terms => 'Maximum dictionary headwords in result';
 	String get use_br_tags => 'Use line break tag instead of newline on export';
@@ -683,7 +683,7 @@ extension on _StringsEn {
 			case 'dialog_content_dictionary_delete': return 'Deleting a single dictionary may take longer than clearing the entire dictionary database. This will also clear all search results in history.';
 			case 'delete_dictionary_data': return 'Clearing all dictionary data...';
 			case 'dictionary_tag': return ({required Object name}) => 'Imported from ${name}';
-			case 'legalese': return 'A full-featured immersion language learning suite for mobile.\n\nOriginally built for the Japanese language learning community by Arianne Orpilla. Logo by suzy and Aaron Marbella.\n\njidoujisho is free and open source software. See the project repository for a comprehensive list of other licenses and attribution notices. Enjoying the application? Help out by providing feedback, making a donation, reporting issues or contributing improvements on GitHub.';
+			case 'legalese': return 'Linguify — learn languages with the stories you already love.\n\nBased on jidoujisho, originally built for the Japanese language learning community by Arianne Orpilla. Linguify is free and open source software under the GPL-3.0 license, like jidoujisho. See the project repository for a comprehensive list of other licenses and attribution notices. Enjoying the application? Help out by providing feedback, making a donation, reporting issues or contributing improvements on GitHub.';
 			case 'same_name_dictionary_found': return 'Dictionary with same name found.';
 			case 'import_file_extension_invalid': return ({required Object extensions}) => 'This format expects files with the following extensions: ${extensions}';
 			case 'field_label_empty': return 'Empty';
@@ -876,7 +876,7 @@ extension on _StringsEn {
 			case 'error_export_media_ankidroid': return 'There was an error in exporting media to AnkiDroid.';
 			case 'error_add_note': return 'There was an error in adding a note to AnkiDroid.';
 			case 'first_time_setup': return 'First-Time Setup';
-			case 'first_time_setup_description': return 'Welcome to jidoujisho! Set your target language and a default profile will be tailored for you. You can change this later at anytime.';
+			case 'first_time_setup_description': return 'Welcome to Linguify! Set your target language and a default profile will be tailored for you. You can change this later at anytime.';
 			case 'maximum_entries': return 'Maximum dictionary entry query limit';
 			case 'maximum_terms': return 'Maximum dictionary headwords in result';
 			case 'use_br_tags': return 'Use line break tag instead of newline on export';

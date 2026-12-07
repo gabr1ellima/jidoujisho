@@ -29,7 +29,7 @@ class _PlaceholderSourcePage extends BaseSourcePageState {
 
   Widget buildPlaceholder() {
     return JidoujishoPlaceholderMessage(
-      icon: Icons.construction,
+      icon: Icons.construction_rounded,
       message: t.unimplemented_source,
     );
   }

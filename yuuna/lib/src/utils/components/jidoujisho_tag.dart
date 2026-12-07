@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yuuna/src/utils/linguify_colors.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:spaces/spaces.dart';
 
@@ -58,9 +59,13 @@ class JidoujishoTag extends StatelessWidget {
                 );
               }
             : null,
+        borderRadius: BorderRadius.circular(6),
         child: Container(
-          color: backgroundColor,
-          padding: Spacing.of(context).insets.all.small,
+          decoration: BoxDecoration(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -87,7 +92,10 @@ class JidoujishoTag extends StatelessWidget {
                 Flexible(
                   child: Container(
                     padding: Spacing.of(context).insets.all.extraSmall,
-                    color: Colors.red.shade400,
+                    decoration: BoxDecoration(
+                      color: LinguifyColors.navy,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                     child: Text(
                       trailingText!,
                       style: Theme.of(context)

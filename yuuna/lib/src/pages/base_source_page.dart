@@ -311,8 +311,6 @@ class BaseSourcePageState<T extends BaseSourcePage> extends BasePageState<T> {
     if ((appModel.overrideDictionaryTheme ?? theme).brightness ==
         Brightness.dark) {
       color = JidoujishoColor.lighten(color, 0.05);
-    } else {
-      color = JidoujishoColor.darken(color, 0.05);
     }
 
     return Dismissible(
@@ -328,7 +326,18 @@ class BaseSourcePageState<T extends BaseSourcePage> extends BasePageState<T> {
       child: Container(
         padding: Spacing.of(context).insets.all.semiSmall,
         margin: Spacing.of(context).insets.all.normal,
-        color: color.withOpacity(dictionaryBackgroundOpacity),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: color.withOpacity(dictionaryBackgroundOpacity),
+          borderRadius: BorderRadius.circular(LinguifyColors.radiusLarge),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x330A1730),
+              blurRadius: 24,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
         child: Stack(
           children: [
             buildSearchResult(),
@@ -362,7 +371,7 @@ class BaseSourcePageState<T extends BaseSourcePage> extends BasePageState<T> {
                 children: [
                   const LinearProgressIndicator(
                     backgroundColor: Colors.transparent,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.red),
+                    valueColor: AlwaysStoppedAnimation<Color>(LinguifyColors.goldDeep),
                     minHeight: 2.75,
                   ),
                   Expanded(child: Container())
@@ -471,7 +480,7 @@ class BaseSourcePageState<T extends BaseSourcePage> extends BasePageState<T> {
   Widget buildNoSearchResultsPlaceholderMessage() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.search_off,
+        icon: Icons.search_off_rounded,
         message: t.no_search_results,
       ),
     );

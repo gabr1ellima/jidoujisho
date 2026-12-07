@@ -96,7 +96,7 @@ void main() {
 
     /// Log the error.
     FlutterLogs.logError(
-      'jidoujisho',
+      'Linguify',
       details.exceptionAsString(),
       stack.toString(),
     );

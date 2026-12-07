@@ -17,7 +17,7 @@ class ReaderWebsocketSource extends ReaderMediaSource {
           uniqueKey: 'reader_websocket',
           sourceName: 'WebSocket',
           description: 'Select and mine text received from a WebSocket server.',
-          icon: Icons.webhook,
+          icon: Icons.webhook_rounded,
           implementsSearch: false,
           implementsHistory: false,
         );
@@ -125,7 +125,7 @@ class ReaderWebsocketSource extends ReaderMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.clear_text_title,
-        icon: Icons.clear_all,
+        icon: Icons.clear_all_rounded,
         onTap: () {
           showClearPrompt(
             appModel: appModel,
@@ -220,8 +220,8 @@ class ReaderWebsocketSource extends ReaderMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.connect_disconnect,
-        enabledColor: isActive ? Colors.red : null,
-        icon: Icons.leak_add,
+        enabledColor: isActive ? LinguifyColors.goldDeep : null,
+        icon: Icons.leak_add_rounded,
         onTap: () {
           showConnectDialog(
             context: context,

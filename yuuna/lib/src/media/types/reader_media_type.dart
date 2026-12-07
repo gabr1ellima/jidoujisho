@@ -8,7 +8,7 @@ class ReaderMediaType extends MediaType {
   ReaderMediaType._privateConstructor()
       : super(
           uniqueKey: 'reader_media_type',
-          icon: Icons.library_books,
+          icon: Icons.library_books_rounded,
           outlinedIcon: Icons.library_books_outlined,
         );
 

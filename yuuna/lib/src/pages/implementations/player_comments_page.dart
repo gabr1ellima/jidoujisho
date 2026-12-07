@@ -105,7 +105,7 @@ class _PlayerCommentsPageState extends BaseSourcePageState<PlayerCommentsPage> {
   Widget buildBackButton() {
     return JidoujishoIconButton(
       tooltip: t.back,
-      icon: Icons.arrow_back,
+      icon: Icons.arrow_back_rounded,
       onTap: () async {
         Navigator.pop(context);
       },
@@ -159,7 +159,7 @@ class _PlayerCommentsPageState extends BaseSourcePageState<PlayerCommentsPage> {
   Widget buildPlaceholder() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.comments_disabled,
+        icon: Icons.comments_disabled_rounded,
         message: t.no_comments_queried,
       ),
     );
@@ -380,9 +380,9 @@ class _PlayerCommentsPageState extends BaseSourcePageState<PlayerCommentsPage> {
                   if (comment.isHearted) const Space.extraSmall(),
                   if (comment.isHearted)
                     const Icon(
-                      Icons.favorite,
+                      Icons.favorite_rounded,
                       size: 12,
-                      color: Colors.redAccent,
+                      color: LinguifyColors.goldDeep,
                     )
                 ],
               ),
@@ -473,15 +473,15 @@ class _PlayerCommentsPageState extends BaseSourcePageState<PlayerCommentsPage> {
                       child: Row(
                         children: [
                           const Icon(
-                            Icons.reply,
+                            Icons.reply_rounded,
                             size: 11,
-                            color: Colors.red,
+                            color: LinguifyColors.goldDeep,
                           ),
                           const Space.small(),
                           Text(
                             t.view_replies.reply(n: comment.replyCount),
                             style: theme.textTheme.labelSmall
-                                ?.copyWith(color: Colors.red),
+                                ?.copyWith(color: LinguifyColors.goldDeep),
                           ),
                         ],
                       ),
@@ -505,7 +505,7 @@ class _PlayerCommentsPageState extends BaseSourcePageState<PlayerCommentsPage> {
             Theme.of(context).appBarTheme.foregroundColor?.withOpacity(0.1),
         size: Spacing.of(context).spaces.semiBig,
         tooltip: t.sentence_picker,
-        icon: Icons.colorize,
+        icon: Icons.colorize_rounded,
         onTap: () async {
           appModel.openExampleSentenceDialog(
             exampleSentences: appModel.targetLanguage
@@ -545,7 +545,7 @@ class _PlayerCommentsPageState extends BaseSourcePageState<PlayerCommentsPage> {
             Theme.of(context).appBarTheme.foregroundColor?.withOpacity(0.1),
         size: Spacing.of(context).spaces.semiBig,
         tooltip: t.card_creator,
-        icon: Icons.note_add,
+        icon: Icons.note_add_rounded,
         onTap: () async {
           await appModel.openCreator(
             creatorFieldValues: CreatorFieldValues(

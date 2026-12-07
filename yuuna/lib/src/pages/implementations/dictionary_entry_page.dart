@@ -56,8 +56,8 @@ class _DictionaryEntryPageState extends ConsumerState<DictionaryEntryPage> {
           iconPadding: EdgeInsets.zero,
           iconSize: Theme.of(context).textTheme.titleLarge?.fontSize,
           iconRotationAngle: 0,
-          expandIcon: Icons.arrow_drop_down,
-          collapseIcon: Icons.arrow_drop_down,
+          expandIcon: Icons.arrow_drop_down_rounded,
+          collapseIcon: Icons.arrow_drop_down_rounded,
           iconColor: Theme.of(context).unselectedWidgetColor,
           headerAlignment: ExpandablePanelHeaderAlignment.center,
         ),
@@ -141,7 +141,7 @@ class _DictionaryEntryTagsWrap extends ConsumerWidget {
     List<Widget> children = [
       JidoujishoTag(
         text: dictionary.name,
-        backgroundColor: Colors.red.shade900,
+        backgroundColor: LinguifyColors.navy,
       ),
       ...entry.tags.map((tag) {
         return JidoujishoTag(
@@ -166,7 +166,7 @@ class _DictionaryEntryTagsWrap extends ConsumerWidget {
               iconSize: 16,
               padding: EdgeInsets.zero,
               icon: Icon(
-                Icons.more_vert,
+                Icons.more_vert_rounded,
                 color: Theme.of(context).unselectedWidgetColor,
               ),
               color: Theme.of(context).popupMenuTheme.color,

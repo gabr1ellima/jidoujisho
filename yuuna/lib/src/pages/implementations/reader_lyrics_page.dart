@@ -90,7 +90,7 @@ class _ReaderLyricsPageState<ReaderLyricsPage> extends BaseSourcePageState {
   Widget buildNeedPermission() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.error,
+        icon: Icons.error_rounded,
         message: t.lyrics_permission_required,
       ),
     );
@@ -99,7 +99,7 @@ class _ReaderLyricsPageState<ReaderLyricsPage> extends BaseSourcePageState {
   Widget buildNoLyricsFound({required JidoujishoLyricsParameters parameters}) {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.music_off,
+        icon: Icons.music_off_rounded,
         message: parameters.artist.isEmpty
             ? '${t.no_lyrics_found}\n『${parameters.title}』'
             : '${t.no_lyrics_found}\n『${parameters.title} - ${parameters.artist}』',
@@ -110,7 +110,7 @@ class _ReaderLyricsPageState<ReaderLyricsPage> extends BaseSourcePageState {
   Widget buildNoCurrentMedia() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.lyrics,
+        icon: Icons.lyrics_rounded,
         message: t.no_current_media,
       ),
     );

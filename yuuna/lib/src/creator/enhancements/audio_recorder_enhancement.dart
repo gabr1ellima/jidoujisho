@@ -18,7 +18,7 @@ class AudioRecorderEnhancement extends AudioEnhancement {
           label: 'Audio Recorder',
           description:
               'Record and use audio captured from the device microphone.',
-          icon: Icons.mic,
+          icon: Icons.mic_rounded,
         );
 
   /// Used to identify this enhancement and to allow a constant value for the

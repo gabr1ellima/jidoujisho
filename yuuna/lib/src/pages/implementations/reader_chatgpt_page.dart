@@ -160,7 +160,7 @@ class _ReaderChatgptPageState extends BaseSourcePageState<ReaderChatgptPage> {
                   ),
                 )
               : JidoujishoIconButton(
-                  icon: Icons.send,
+                  icon: Icons.send_rounded,
                   tooltip: t.send,
                   onTap: () => onSubmitted(_controller.text),
                 ),
@@ -324,7 +324,7 @@ class _ReaderChatgptPageState extends BaseSourcePageState<ReaderChatgptPage> {
   Widget buildNoApiKey() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.login,
+        icon: Icons.login_rounded,
         message: t.missing_api_key,
       ),
     );
@@ -512,7 +512,7 @@ class _ReaderChatgptPageState extends BaseSourcePageState<ReaderChatgptPage> {
         right: Spacing.of(context).spaces.normal,
       ),
       child: Card(
-        color: isBot ? null : Colors.red.withOpacity(0.5),
+        color: isBot ? null : LinguifyColors.goldDeep.withOpacity(0.5),
         shape: const RoundedRectangleBorder(),
         child: Padding(
           padding: Spacing.of(context).insets.all.normal,
@@ -600,7 +600,7 @@ class _ReaderChatgptPageState extends BaseSourcePageState<ReaderChatgptPage> {
             Theme.of(context).appBarTheme.foregroundColor?.withOpacity(0.1),
         size: Spacing.of(context).spaces.semiBig,
         tooltip: t.sentence_picker,
-        icon: Icons.colorize,
+        icon: Icons.colorize_rounded,
         onTap: () async {
           appModel.openExampleSentenceDialog(
             exampleSentences: appModel.targetLanguage
@@ -640,7 +640,7 @@ class _ReaderChatgptPageState extends BaseSourcePageState<ReaderChatgptPage> {
             Theme.of(context).appBarTheme.foregroundColor?.withOpacity(0.1),
         size: Spacing.of(context).spaces.semiBig,
         tooltip: t.card_creator,
-        icon: Icons.note_add,
+        icon: Icons.note_add_rounded,
         onTap: () async {
           await appModel.openCreator(
             creatorFieldValues: CreatorFieldValues(

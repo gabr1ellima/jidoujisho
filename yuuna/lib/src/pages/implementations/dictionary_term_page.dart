@@ -355,7 +355,7 @@ class _DictionaryTermPitchList extends ConsumerWidget {
                 padding: Spacing.of(context).insets.onlyBottom.semiSmall,
                 child: JidoujishoTag(
                   text: dictionary.name,
-                  backgroundColor: Colors.red.shade900,
+                  backgroundColor: LinguifyColors.navy,
                 ),
               ),
               ...pitchWidgets,
@@ -380,7 +380,7 @@ class _DictionaryTermPitchList extends ConsumerWidget {
             children: [
               JidoujishoTag(
                 text: dictionary.name,
-                backgroundColor: Colors.red.shade900,
+                backgroundColor: LinguifyColors.navy,
               ),
               ...pitchWidgets,
             ],
@@ -439,7 +439,7 @@ class _DictionaryTermFreqList extends ConsumerWidget {
           trailingText: frequenciesForDictionary.value
               .map((e) => e.displayValue)
               .join(', '),
-          backgroundColor: Colors.red.shade900,
+          backgroundColor: LinguifyColors.navy,
         ),
       );
     }).toList();

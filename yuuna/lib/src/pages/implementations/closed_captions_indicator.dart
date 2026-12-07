@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yuuna/src/utils/linguify_colors.dart';
 import 'package:progress_indicators/progress_indicators.dart';
 import 'package:spaces/spaces.dart';
 import 'package:yuuna/i18n/strings.g.dart';
@@ -119,12 +120,12 @@ class _ClosedCaptionsIndicatorState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildCaptionsRow(
-            icon: Icons.closed_caption,
+            icon: Icons.closed_caption_rounded,
             label: t.captions_query,
             loading: true,
             color: theme.unselectedWidgetColor),
         buildCaptionsRow(
-          icon: Icons.closed_caption,
+          icon: Icons.closed_caption_rounded,
           label: t.captions_query,
           color: Colors.transparent,
         ),
@@ -137,12 +138,12 @@ class _ClosedCaptionsIndicatorState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildCaptionsRow(
-          icon: Icons.error,
+          icon: Icons.error_rounded,
           label: t.captions_error,
           color: theme.unselectedWidgetColor,
         ),
         buildCaptionsRow(
-          icon: Icons.error,
+          icon: Icons.error_rounded,
           label: t.captions_error,
           color: Colors.transparent,
         ),
@@ -155,14 +156,14 @@ class _ClosedCaptionsIndicatorState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildCaptionsRow(
-          icon: Icons.language,
+          icon: Icons.language_rounded,
           label: t.captions_target,
           color: appModel.isDarkMode
               ? Colors.green.shade200
               : Colors.green.shade600,
         ),
         buildCaptionsRow(
-          icon: Icons.closed_caption,
+          icon: Icons.closed_caption_rounded,
           label: t.captions_closed,
           color: appModel.isDarkMode
               ? Colors.green.shade200
@@ -177,13 +178,13 @@ class _ClosedCaptionsIndicatorState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildCaptionsRow(
-          icon: Icons.language,
+          icon: Icons.language_rounded,
           label: t.captions_app,
           color:
               appModel.isDarkMode ? Colors.blue.shade200 : Colors.blue.shade600,
         ),
         buildCaptionsRow(
-          icon: Icons.closed_caption,
+          icon: Icons.closed_caption_rounded,
           label: t.captions_closed,
           color: appModel.isDarkMode
               ? Colors.green.shade200
@@ -198,14 +199,14 @@ class _ClosedCaptionsIndicatorState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildCaptionsRow(
-          icon: Icons.language,
+          icon: Icons.language_rounded,
           label: t.captions_other,
           color: appModel.isDarkMode
               ? Colors.orange.shade200
               : Colors.orange.shade600,
         ),
         buildCaptionsRow(
-          icon: Icons.closed_caption,
+          icon: Icons.closed_caption_rounded,
           label: t.captions_closed,
           color: appModel.isDarkMode
               ? Colors.green.shade200
@@ -220,13 +221,13 @@ class _ClosedCaptionsIndicatorState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildCaptionsRow(
-          icon: Icons.subtitles_off,
+          icon: Icons.subtitles_off_rounded,
           label: t.captions_unavailable,
           color:
-              appModel.isDarkMode ? Colors.red.shade200 : Colors.red.shade600,
+              appModel.isDarkMode ? LinguifyColors.goldDeep : LinguifyColors.goldDeep,
         ),
         buildCaptionsRow(
-          icon: Icons.subtitles_off,
+          icon: Icons.subtitles_off_rounded,
           label: t.captions_unavailable,
           color: Colors.transparent,
         ),
@@ -239,14 +240,14 @@ class _ClosedCaptionsIndicatorState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildCaptionsRow(
-          icon: Icons.language,
+          icon: Icons.language_rounded,
           label: t.captions_target,
           color: appModel.isDarkMode
               ? Colors.green.shade200
               : Colors.green.shade600,
         ),
         buildCaptionsRow(
-          icon: Icons.subtitles,
+          icon: Icons.subtitles_rounded,
           label: t.captions_auto,
           color: appModel.isDarkMode
               ? Colors.orange.shade200
@@ -261,13 +262,13 @@ class _ClosedCaptionsIndicatorState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildCaptionsRow(
-          icon: Icons.language,
+          icon: Icons.language_rounded,
           label: t.captions_app,
           color:
               appModel.isDarkMode ? Colors.blue.shade200 : Colors.blue.shade600,
         ),
         buildCaptionsRow(
-          icon: Icons.subtitles,
+          icon: Icons.subtitles_rounded,
           label: t.captions_auto,
           color: appModel.isDarkMode
               ? Colors.orange.shade200
@@ -282,14 +283,14 @@ class _ClosedCaptionsIndicatorState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         buildCaptionsRow(
-          icon: Icons.language,
+          icon: Icons.language_rounded,
           label: t.captions_other,
           color: appModel.isDarkMode
               ? Colors.orange.shade200
               : Colors.orange.shade600,
         ),
         buildCaptionsRow(
-          icon: Icons.subtitles,
+          icon: Icons.subtitles_rounded,
           label: t.captions_auto,
           color: appModel.isDarkMode
               ? Colors.orange.shade200

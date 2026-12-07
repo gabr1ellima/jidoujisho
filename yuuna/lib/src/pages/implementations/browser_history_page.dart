@@ -238,7 +238,7 @@ class _BrowserHistoryPageState extends BaseHistoryPageState {
           height: 64,
           width: 64,
           child: Icon(
-            Icons.bookmark_add,
+            Icons.bookmark_add_rounded,
             color: theme.unselectedWidgetColor,
             size: 24,
           ),
@@ -269,7 +269,7 @@ class BookmarkButton extends ConsumerWidget {
 
   /// Fallback widget.
   Widget get fallback {
-    return const Icon(Icons.public);
+    return const Icon(Icons.public_rounded);
   }
 
   @override

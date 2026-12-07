@@ -12,7 +12,7 @@ class ClearFieldEnhancement extends Enhancement {
           uniqueKey: key,
           label: 'Clear Field',
           description: 'Quickly empty the content of a field.',
-          icon: Icons.clear,
+          icon: Icons.clear_rounded,
         );
 
   /// Used to identify this enhancement and to allow a constant value for the

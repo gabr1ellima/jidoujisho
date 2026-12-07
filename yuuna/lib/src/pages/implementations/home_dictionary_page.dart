@@ -215,7 +215,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       child: JidoujishoIconButton(
         size: textTheme.titleLarge?.fontSize,
         tooltip: t.dictionaries,
-        icon: Icons.auto_stories,
+        icon: Icons.auto_stories_rounded,
         onTap: appModel.showDictionaryMenu,
       ),
     );
@@ -226,7 +226,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       child: JidoujishoIconButton(
         size: textTheme.titleLarge?.fontSize,
         tooltip: t.clear_dictionary_title,
-        icon: Icons.delete_sweep,
+        icon: Icons.delete_sweep_rounded,
         onTap: showDeleteDictionaryHistoryPrompt,
       ),
     );
@@ -274,7 +274,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       child: JidoujishoIconButton(
         size: textTheme.titleLarge?.fontSize,
         tooltip: t.clear_search_title,
-        icon: Icons.manage_search,
+        icon: Icons.manage_search_rounded,
         onTap: showDeleteSearchHistoryPrompt,
       ),
     );
@@ -287,7 +287,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.dictionary_settings,
-        icon: Icons.settings,
+        icon: Icons.settings_rounded,
         onTap: () async {
           double oldFontSize = appModel.dictionaryFontSize;
 
@@ -471,7 +471,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
   Widget buildEnterSearchTermPlaceholderMessage() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.search,
+        icon: Icons.search_rounded,
         message: t.enter_search_term,
       ),
     );
@@ -489,7 +489,7 @@ class _HomeDictionaryPageState<T extends BaseTabPage> extends BaseTabPageState {
   Widget buildNoSearchResultsPlaceholderMessage() {
     return Center(
       child: JidoujishoPlaceholderMessage(
-        icon: Icons.search_off,
+        icon: Icons.search_off_rounded,
         message: t.no_search_results,
       ),
     );

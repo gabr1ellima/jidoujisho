@@ -38,7 +38,7 @@ class ReaderLyricsSource extends ReaderMediaSource {
           description:
               'Allows fetching and highlighting lyrics of current played media '
               'fetched from Google and Uta-Net.',
-          icon: Icons.queue_music,
+          icon: Icons.queue_music_rounded,
           implementsSearch: false,
           implementsHistory: false,
         );
@@ -273,8 +273,8 @@ kashi.children[0].children[0].innerText;
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.set_media,
-        enabledColor: isOverride ? Colors.red : null,
-        icon: Icons.audio_file,
+        enabledColor: isOverride ? LinguifyColors.goldDeep : null,
+        icon: Icons.audio_file_rounded,
         onTap: () {
           showSearchDialog(context: context);
         },

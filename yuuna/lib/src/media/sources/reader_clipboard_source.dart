@@ -22,7 +22,7 @@ class ReaderClipboardSource extends ReaderMediaSource {
           description:
               'Allows text pasted from the clipboard to be displayed as '
               'selectable text.',
-          icon: Icons.paste,
+          icon: Icons.paste_rounded,
           implementsSearch: false,
           implementsHistory: false,
         );

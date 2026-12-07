@@ -17,7 +17,7 @@ class ReaderBrowserSource extends ReaderMediaSource with ChangeNotifier {
           sourceName: 'Browser',
           description:
               'Navigate websites with a browser which allows searching and mining selected text.',
-          icon: Icons.language,
+          icon: Icons.language_rounded,
           implementsSearch: false,
           implementsHistory: false,
         );
@@ -96,7 +96,7 @@ class ReaderBrowserSource extends ReaderMediaSource with ChangeNotifier {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.tweaks,
-        icon: Icons.tune,
+        icon: Icons.tune_rounded,
         onTap: () {
           showDialog(
             context: context,
@@ -175,7 +175,7 @@ class ReaderBrowserSource extends ReaderMediaSource with ChangeNotifier {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.browse,
-        icon: Icons.launch,
+        icon: Icons.launch_rounded,
         onTap: () => openLinkAction(
           context: context,
           ref: ref,

@@ -37,7 +37,7 @@ class ForvoAudioEnhancement extends AudioEnhancement {
           uniqueKey: key,
           label: 'Forvo Audio',
           description: 'Get word audio from Forvo.',
-          icon: Icons.spatial_audio_off,
+          icon: Icons.spatial_audio_off_rounded,
           field: AudioField.instance,
         );
 
@@ -163,7 +163,7 @@ class ForvoAudioEnhancement extends AudioEnhancement {
 
     String temporaryDirectoryPath = (await getTemporaryDirectory()).path;
     String temporaryFileName =
-        'jidoujisho-${DateFormat('yyyyMMddTkkmmss').format(DateTime.now())}';
+        'linguify-${DateFormat('yyyyMMddTkkmmss').format(DateTime.now())}';
 
     File file = File('$temporaryDirectoryPath/$temporaryFileName');
     if (results.isEmpty) {

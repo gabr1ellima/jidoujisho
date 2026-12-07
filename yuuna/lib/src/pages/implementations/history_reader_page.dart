@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yuuna/src/utils/linguify_colors.dart';
 import 'package:spaces/spaces.dart';
 import 'package:transparent_image/transparent_image.dart';
 import 'package:yuuna/media.dart';
@@ -125,7 +126,7 @@ class HistoryReaderPageState<T extends BaseHistoryPage>
                     ? 1
                     : (item.position / item.duration),
             backgroundColor: Colors.white.withOpacity(0.6),
-            valueColor: const AlwaysStoppedAnimation<Color>(Colors.red),
+            valueColor: const AlwaysStoppedAnimation<Color>(LinguifyColors.goldDeep),
             minHeight: 2,
           ),
         ],

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:yuuna/src/utils/linguify_colors.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -69,14 +70,14 @@ class JidoujishoBottomSheet extends ConsumerWidget {
           leading: Icon(
             option.icon,
             size: 20,
-            color: Colors.red,
+            color: LinguifyColors.goldDeep,
           ),
           title: Text(
             option.label,
             maxLines: 1,
             style: TextStyle(
               color: (option.active)
-                  ? Colors.red
+                  ? LinguifyColors.goldDeep
                   : appModel.isDarkMode
                       ? Colors.white
                       : Colors.black,

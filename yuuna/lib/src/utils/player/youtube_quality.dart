@@ -7,21 +7,21 @@ extension VideoQualityIcon on VideoQuality {
   IconData get icon {
     switch (this) {
       case VideoQuality.unknown:
-        return Icons.help;
+        return Icons.help_rounded;
       case VideoQuality.low144:
       case VideoQuality.low240:
       case VideoQuality.medium360:
       case VideoQuality.medium480:
       case VideoQuality.high720:
-        return Icons.sd;
+        return Icons.sd_rounded;
       case VideoQuality.high1080:
       case VideoQuality.high1440:
-        return Icons.hd;
+        return Icons.hd_rounded;
       case VideoQuality.high2160:
       case VideoQuality.high2880:
       case VideoQuality.high3072:
       case VideoQuality.high4320:
-        return Icons.four_k;
+        return Icons.four_k_rounded;
     }
   }
 

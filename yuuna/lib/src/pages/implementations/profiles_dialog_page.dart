@@ -214,7 +214,7 @@ class _ProfilesDialogPageState extends BasePageState<ProfilesDialogPage>
           type: MaterialType.transparency,
           child: ListTile(
             selected: appModel.lastSelectedMapping.label == mapping.label,
-            leading: const Icon(Icons.account_box),
+            leading: const Icon(Icons.account_box_rounded),
             title: Row(
               children: [
                 Expanded(
@@ -275,7 +275,7 @@ class _ProfilesDialogPageState extends BasePageState<ProfilesDialogPage>
             width: 30,
             alignment: Alignment.center,
             child: Icon(
-              Icons.more_vert,
+              Icons.more_vert_rounded,
               color: theme.iconTheme.color,
               size: 24,
             ),
@@ -332,14 +332,14 @@ class _ProfilesDialogPageState extends BasePageState<ProfilesDialogPage>
     return [
       buildPopupItem(
         label: t.options_edit,
-        icon: Icons.edit,
+        icon: Icons.edit_rounded,
         action: () async {
           await showMappingEditDialog(mapping);
         },
       ),
       buildPopupItem(
         label: t.options_copy,
-        icon: Icons.copy,
+        icon: Icons.copy_rounded,
         action: () async {
           AnkiMapping mappingClone =
               mapping.copyWith(label: t.copy_of_mapping(name: mapping.label));
@@ -352,7 +352,7 @@ class _ProfilesDialogPageState extends BasePageState<ProfilesDialogPage>
       if (AnkiMapping.standardProfileName != mapping.label)
         buildPopupItem(
           label: t.options_delete,
-          icon: Icons.delete,
+          icon: Icons.delete_rounded,
           action: () {
             showMappingDeleteDialog(mapping);
           },
@@ -614,7 +614,7 @@ class _ProfilesDialogPageState extends BasePageState<ProfilesDialogPage>
     return TextFormField(
       controller: controller,
       decoration: InputDecoration(
-        prefixIcon: const Icon(Icons.account_box),
+        prefixIcon: const Icon(Icons.account_box_rounded),
         labelText: t.mapping_name,
         hintText: t.mapping_name_hint,
       ),

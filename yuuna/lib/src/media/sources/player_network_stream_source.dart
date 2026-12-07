@@ -24,7 +24,7 @@ class PlayerNetworkStreamSource extends PlayerMediaSource {
           uniqueKey: 'player_network_stream',
           sourceName: 'Network Stream',
           description: 'Stream videos from a direct URL.',
-          icon: Icons.podcasts,
+          icon: Icons.podcasts_rounded,
           implementsSearch: false,
           implementsHistory: false,
         );
@@ -62,7 +62,7 @@ class PlayerNetworkStreamSource extends PlayerMediaSource {
         child: JidoujishoIconButton(
           size: Theme.of(context).textTheme.titleLarge?.fontSize,
           tooltip: t.stream,
-          icon: Icons.link,
+          icon: Icons.link_rounded,
           onTap: () async {
             showStreamDialog(
               appModel: appModel,
@@ -204,7 +204,7 @@ class PlayerNetworkStreamSource extends PlayerMediaSource {
 
       String temporaryDirectoryPath = (await getTemporaryDirectory()).path;
       String temporaryFileName =
-          'jidoujisho-${DateFormat('yyyyMMddTkkmmss').format(DateTime.now())}';
+          'linguify-${DateFormat('yyyyMMddTkkmmss').format(DateTime.now())}';
 
       try {
         File file = File('$temporaryDirectoryPath/$temporaryFileName.ass');

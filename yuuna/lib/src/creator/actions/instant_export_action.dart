@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:yuuna/src/utils/linguify_colors.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:yuuna/creator.dart';
 import 'package:yuuna/media.dart';
@@ -14,7 +15,7 @@ class InstantExportAction extends QuickAction {
           label: 'Instant Export',
           description:
               'Export a card with the selected dictionary entry parameters.',
-          icon: Icons.send,
+          icon: Icons.send_rounded,
           showInSingleDictionary: true,
         );
 
@@ -146,7 +147,7 @@ class InstantExportAction extends QuickAction {
   }) async {
     bool hasDuplicates = await appModel.checkForDuplicates(heading.term);
     if (hasDuplicates) {
-      return Colors.red;
+      return LinguifyColors.goldDeep;
     } else {
       return null;
     }

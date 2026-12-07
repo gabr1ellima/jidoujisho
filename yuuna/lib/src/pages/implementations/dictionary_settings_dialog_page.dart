@@ -134,7 +134,7 @@ class _DictionaryDialogPageState extends BasePageState {
                 .setSearchDebounceDelay(appModel.defaultSearchDebounceDelay);
             FocusScope.of(context).unfocus();
           },
-          icon: Icons.undo,
+          icon: Icons.undo_rounded,
         ),
         labelText: t.auto_search_debounce_delay,
       ),
@@ -167,7 +167,7 @@ class _DictionaryDialogPageState extends BasePageState {
             appModel.setDictionaryFontSize(appModel.defaultDictionaryFontSize);
             FocusScope.of(context).unfocus();
           },
-          icon: Icons.undo,
+          icon: Icons.undo_rounded,
         ),
         labelText: t.dictionary_font_size,
       ),
@@ -201,7 +201,7 @@ class _DictionaryDialogPageState extends BasePageState {
                 appModel.defaultMaximumDictionaryTermsInResult);
             FocusScope.of(context).unfocus();
           },
-          icon: Icons.undo,
+          icon: Icons.undo_rounded,
         ),
         labelText: t.maximum_terms,
       ),

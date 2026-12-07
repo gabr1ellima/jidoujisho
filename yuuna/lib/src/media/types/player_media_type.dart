@@ -8,7 +8,7 @@ class PlayerMediaType extends MediaType {
   PlayerMediaType._privateConstructor()
       : super(
           uniqueKey: 'player_media_type',
-          icon: Icons.video_library,
+          icon: Icons.video_library_rounded,
           outlinedIcon: Icons.video_library_outlined,
         );
 

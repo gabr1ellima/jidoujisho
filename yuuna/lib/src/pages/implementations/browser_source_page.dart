@@ -92,7 +92,7 @@ class _BrowserSourcePageState extends BaseSourcePageState<BrowserSourcePage> {
                         color: theme.unselectedWidgetColor.withOpacity(0.1),
                       ),
                       child: Icon(
-                        Icons.arrow_back,
+                        Icons.arrow_back_rounded,
                         color:
                             value ? null : theme.disabledColor.withOpacity(0.2),
                         size: 20,
@@ -131,7 +131,7 @@ class _BrowserSourcePageState extends BaseSourcePageState<BrowserSourcePage> {
                         color: theme.unselectedWidgetColor.withOpacity(0.1),
                       ),
                       child: Icon(
-                        Icons.arrow_forward,
+                        Icons.arrow_forward_rounded,
                         color:
                             value ? null : theme.disabledColor.withOpacity(0.2),
                         size: 20,
@@ -170,7 +170,7 @@ class _BrowserSourcePageState extends BaseSourcePageState<BrowserSourcePage> {
                         color: theme.unselectedWidgetColor.withOpacity(0.1),
                       ),
                       child: const Icon(
-                        Icons.language,
+                        Icons.language_rounded,
                         size: 20,
                       ),
                     ),

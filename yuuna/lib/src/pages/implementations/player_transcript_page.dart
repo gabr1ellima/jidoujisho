@@ -219,7 +219,7 @@ class _PlayerTranscriptPageState
             },
             textInputAction: TextInputAction.done,
             leadingActions: const [
-              Icon(Icons.search, size: 20),
+              Icon(Icons.search_rounded, size: 20),
             ],
             actions: [
               buildFindPrevious(),
@@ -237,7 +237,7 @@ class _PlayerTranscriptPageState
       child: JidoujishoIconButton(
         size: textTheme.titleLarge?.fontSize,
         tooltip: t.find_next,
-        icon: Icons.keyboard_arrow_down,
+        icon: Icons.keyboard_arrow_down_rounded,
         onTap: () => searchSubtitle(reversed: false),
       ),
     );
@@ -249,7 +249,7 @@ class _PlayerTranscriptPageState
       child: JidoujishoIconButton(
         size: textTheme.titleLarge?.fontSize,
         tooltip: t.find_previous,
-        icon: Icons.keyboard_arrow_up,
+        icon: Icons.keyboard_arrow_up_rounded,
         onTap: () => searchSubtitle(reversed: true),
       ),
     );
@@ -296,7 +296,7 @@ class _PlayerTranscriptPageState
       padding: EdgeInsets.zero,
       tooltip: t.display_settings,
       icon: Icon(
-        Icons.display_settings,
+        Icons.display_settings_rounded,
         color: theme.iconTheme.color,
         size: 24,
       ),
@@ -311,7 +311,7 @@ class _PlayerTranscriptPageState
       buildPopupItem(
         label: appModel.isTranscriptOpaque ? t.video_show : t.video_hide,
         icon: appModel.isTranscriptOpaque
-            ? Icons.visibility
+            ? Icons.visibility_rounded
             : Icons.visibility_off_outlined,
         action: () {
           appModel.toggleTranscriptOpaque();
@@ -325,7 +325,7 @@ class _PlayerTranscriptPageState
             : t.subtitle_timing_show,
         icon: appModel.subtitleTimingsShown
             ? Icons.timer_off_outlined
-            : Icons.timer,
+            : Icons.timer_rounded,
         action: () {
           int index = _selectedIndexNotifier.value ?? 0;
 
@@ -371,8 +371,8 @@ class _PlayerTranscriptPageState
       builder: (context, value, __) {
         return JidoujishoIconButton(
           tooltip: t.search,
-          enabledColor: value ? Colors.red : null,
-          icon: Icons.search,
+          enabledColor: value ? LinguifyColors.goldDeep : null,
+          icon: Icons.search_rounded,
           onTap: () async {
             bool newValue = !_searchNotifier.value;
 
@@ -396,9 +396,9 @@ class _PlayerTranscriptPageState
       notifier: _playerModeNotifier,
       builder: (context, _, __) {
         return JidoujishoIconButton(
-          enabledColor: appModel.isTranscriptPlayerMode ? Colors.red : null,
+          enabledColor: appModel.isTranscriptPlayerMode ? LinguifyColors.goldDeep : null,
           tooltip: t.transcript_playback_mode,
-          icon: Icons.playlist_play,
+          icon: Icons.playlist_play_rounded,
           onTap: () async {
             appModel.toggleTranscriptPlayerMode();
             _playerModeNotifier.notifyListeners();
@@ -432,7 +432,7 @@ class _PlayerTranscriptPageState
             if (ended) {
               return JidoujishoIconButton(
                 tooltip: t.replay,
-                icon: Icons.replay,
+                icon: Icons.replay_rounded,
                 onTap: () async {
                   widget.autoPauseNotifier.value = null;
                   await widget.controller.stop();
@@ -446,7 +446,7 @@ class _PlayerTranscriptPageState
 
             return JidoujishoIconButton(
               tooltip: playing ? t.pause : t.play,
-              icon: playing ? Icons.pause : Icons.play_arrow,
+              icon: playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
               onTap: () async {
                 if (playing) {
                   widget.controller.pause();
@@ -465,7 +465,7 @@ class _PlayerTranscriptPageState
   Widget buildBackButton() {
     return JidoujishoIconButton(
       tooltip: t.back,
-      icon: Icons.arrow_back,
+      icon: Icons.arrow_back_rounded,
       onTap: () async {
         Navigator.pop(context);
       },
@@ -756,7 +756,7 @@ class _PlayerTranscriptPageState
             builder: (context, currentSubtitle, child) {
               return ListTile(
                 selected: _selectedIndexNotifier.value == index,
-                selectedTileColor: Colors.red.withOpacity(0.15),
+                selectedTileColor: LinguifyColors.goldDeep.withOpacity(0.15),
                 dense: true,
                 title: child,
                 onTap: () async {
@@ -789,7 +789,7 @@ class _PlayerTranscriptPageState
                       const Icon(
                         Icons.textsms_outlined,
                         size: 12,
-                        color: Colors.red,
+                        color: LinguifyColors.goldDeep,
                       ),
                       const Space.semiBig(),
                       Text(
@@ -909,7 +909,7 @@ class _PlayerTranscriptPageState
             Theme.of(context).appBarTheme.foregroundColor?.withOpacity(0.1),
         size: Spacing.of(context).spaces.semiBig,
         tooltip: t.seek,
-        icon: Icons.play_circle_fill,
+        icon: Icons.play_circle_fill_rounded,
         onTap: () async {
           if (appModel.isTranscriptPlayerMode && !widget.alignMode) {
             await widget.controller.pause();
@@ -938,7 +938,7 @@ class _PlayerTranscriptPageState
             Theme.of(context).appBarTheme.foregroundColor?.withOpacity(0.1),
         size: Spacing.of(context).spaces.semiBig,
         tooltip: t.card_creator,
-        icon: Icons.note_add,
+        icon: Icons.note_add_rounded,
         onTap: () async {
           (appModel.currentMediaSource as PlayerMediaSource)
               .setTranscriptSubtitle(subtitle);
@@ -978,7 +978,7 @@ class _PlayerTranscriptPageState
             Theme.of(context).appBarTheme.foregroundColor?.withOpacity(0.1),
         size: Spacing.of(context).spaces.semiBig,
         tooltip: t.player_align_subtitle_transcript,
-        icon: Icons.timer,
+        icon: Icons.timer_rounded,
         onTap: () async {
           if (widget.onTap != null) {
             await widget.onTap?.call(index);

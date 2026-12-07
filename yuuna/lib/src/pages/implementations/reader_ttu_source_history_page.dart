@@ -62,7 +62,7 @@ class _ReaderTtuSourceHistoryPageState<T extends HistoryReaderPage>
               child: ValueListenableBuilder<int>(
                 valueListenable: _tryAgainCountdownNotifier,
                 builder: (_, __, ___) => JidoujishoPlaceholderMessage(
-                  icon: Icons.lan,
+                  icon: Icons.lan_rounded,
                   message: '${t.server_port_in_use}\n${t.retrying_in.seconds(
                     n: _tryAgainCountdownNotifier.value,
                   )}',

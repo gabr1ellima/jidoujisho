@@ -203,7 +203,7 @@ class _HomePageState extends BasePageState<HomePage>
   Widget buildResumeButton() {
     return JidoujishoIconButton(
       tooltip: t.resume_last_media,
-      icon: Icons.update,
+      icon: Icons.update_rounded,
       enabled: false,
       onTap: resumeAction,
     );
@@ -226,7 +226,7 @@ class _HomePageState extends BasePageState<HomePage>
       padding: EdgeInsets.zero,
       tooltip: t.show_menu,
       icon: Icon(
-        Icons.more_vert,
+        Icons.more_vert_rounded,
         color: theme.iconTheme.color,
         size: 24,
       ),
@@ -316,16 +316,11 @@ class _HomePageState extends BasePageState<HomePage>
 
   List<PopupMenuItem<VoidCallback>> getMenuItems() {
     return [
-      buildPopupItem(
-        label:
-            appModel.isDarkMode ? t.options_theme_light : t.options_theme_dark,
-        icon: appModel.isDarkMode ? Icons.light_mode : Icons.dark_mode,
-        action: appModel.toggleDarkMode,
-      ),
+      // Theme toggle hidden: Linguify uses the light theme only for now.
       // if ((appModel.androidDeviceInfo.version.sdkInt ?? 0) >= 33)
       //   buildPopupItem(
       //     label: optionsPipMode,
-      //     icon: Icons.picture_in_picture,
+      //     icon: Icons.picture_in_picture_rounded,
       //     action: () {
       //       appModel.usePictureInPicture(ref: ref);
       //     },
@@ -337,27 +332,27 @@ class _HomePageState extends BasePageState<HomePage>
       ),
       buildPopupItem(
         label: t.options_enhancements,
-        icon: Icons.auto_fix_high,
+        icon: Icons.auto_fix_high_rounded,
         action: appModel.openCreatorEnhancementsEditor,
       ),
       buildPopupItem(
         label: t.options_language,
-        icon: Icons.translate,
+        icon: Icons.translate_rounded,
         action: appModel.showLanguageMenu,
       ),
       buildPopupItem(
         label: t.options_profiles,
-        icon: Icons.switch_account,
+        icon: Icons.switch_account_rounded,
         action: appModel.showProfilesMenu,
       ),
       buildPopupItem(
         label: t.options_github,
-        icon: Icons.code,
+        icon: Icons.code_rounded,
         action: browseToGithub,
       ),
       buildPopupItem(
         label: t.options_attribution,
-        icon: Icons.info,
+        icon: Icons.info_rounded,
         action: navigateToLicensePage,
       ),
     ];

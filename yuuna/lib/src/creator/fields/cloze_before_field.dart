@@ -13,7 +13,7 @@ class ClozeBeforeField extends Field {
           label: 'Cloze Before',
           description: 'Text before highlighted text in a sentence. '
               'Empty if nothing is highlighted.',
-          icon: Icons.keyboard_double_arrow_left,
+          icon: Icons.keyboard_double_arrow_left_rounded,
         );
 
   /// Get the singleton instance of this field.

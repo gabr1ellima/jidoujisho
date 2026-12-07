@@ -107,7 +107,7 @@ class _JidoujishoSearchHistoryState
               ),
               child: Icon(
                 widget.searchSuggestions.isNotEmpty
-                    ? Icons.search
+                    ? Icons.search_rounded
                     : Icons.youtube_searched_for_outlined,
                 size: Theme.of(context).textTheme.titleMedium?.fontSize,
               ),

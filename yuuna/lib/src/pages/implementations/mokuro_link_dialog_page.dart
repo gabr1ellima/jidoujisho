@@ -59,7 +59,7 @@ class _MokuroLinkDialogPageState extends BasePageState<MokuroLinkDialogPage> {
                     _controller.text =
                         (await Clipboard.getData('text/plain'))?.text ?? '';
                   },
-                  icon: Icons.paste,
+                  icon: Icons.paste_rounded,
                 ),
                 labelText: t.url,
               ),

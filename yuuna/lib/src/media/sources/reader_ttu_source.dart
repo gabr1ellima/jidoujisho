@@ -194,7 +194,7 @@ class ReaderTtuSource extends ReaderMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.settings,
-        icon: Icons.settings,
+        icon: Icons.settings_rounded,
         onTap: () {
           appModel.openMedia(
             ref: ref,
@@ -224,7 +224,7 @@ class ReaderTtuSource extends ReaderMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.tweaks,
-        icon: Icons.tune,
+        icon: Icons.tune_rounded,
         onTap: () {
           showDialog(
             context: context,

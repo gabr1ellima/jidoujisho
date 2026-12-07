@@ -223,7 +223,7 @@ class _DictionaryDialogPageState extends BasePageState with ChangeNotifier {
       child: Text(
         t.dialog_clear,
         style: const TextStyle(
-          color: Colors.red,
+          color: LinguifyColors.goldDeep,
         ),
       ),
     );
@@ -334,13 +334,13 @@ class _DictionaryDialogPageState extends BasePageState with ChangeNotifier {
   }) {
     if (dictionary.isHidden(appModel.targetLanguage)) {
       return Icon(
-        Icons.visibility_off,
+        Icons.visibility_off_rounded,
         size: textTheme.titleLarge?.fontSize,
         color: theme.unselectedWidgetColor,
       );
     } else if (dictionary.isCollapsed(appModel.targetLanguage)) {
       return Icon(
-        Icons.close_fullscreen,
+        Icons.close_fullscreen_rounded,
         size: textTheme.titleLarge?.fontSize,
         color: theme.unselectedWidgetColor,
       );
@@ -433,7 +433,7 @@ class _DictionaryDialogPageState extends BasePageState with ChangeNotifier {
             width: 30,
             alignment: Alignment.center,
             child: Icon(
-              Icons.more_vert,
+              Icons.more_vert_rounded,
               color: theme.iconTheme.color,
               size: 24,
             ),
@@ -489,8 +489,8 @@ class _DictionaryDialogPageState extends BasePageState with ChangeNotifier {
             ? t.options_expand
             : t.options_collapse,
         icon: dictionary.isCollapsed(appModel.targetLanguage)
-            ? Icons.open_in_full
-            : Icons.close_fullscreen,
+            ? Icons.open_in_full_rounded
+            : Icons.close_fullscreen_rounded,
         action: () {
           appModel.toggleDictionaryCollapsed(dictionary);
           _notifiersByDictionary[dictionary]!.value =
@@ -504,8 +504,8 @@ class _DictionaryDialogPageState extends BasePageState with ChangeNotifier {
             ? t.options_show
             : t.options_hide,
         icon: dictionary.isCollapsed(appModel.targetLanguage)
-            ? Icons.visibility
-            : Icons.visibility_off,
+            ? Icons.visibility_rounded
+            : Icons.visibility_off_rounded,
         action: () {
           appModel.toggleDictionaryHidden(dictionary);
           _notifiersByDictionary[dictionary]!.value =
@@ -516,7 +516,7 @@ class _DictionaryDialogPageState extends BasePageState with ChangeNotifier {
       ),
       buildPopupItem(
         label: t.options_delete,
-        icon: Icons.delete,
+        icon: Icons.delete_rounded,
         action: () {
           showDictionaryDeleteDialog(dictionary);
         },

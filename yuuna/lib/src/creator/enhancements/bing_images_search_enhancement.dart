@@ -23,7 +23,7 @@ class BingImagesSearchEnhancement extends ImageEnhancement {
           label: 'Bing Images Search',
           description:
               'Search Bing for images with the current image query or the word.',
-          icon: Icons.image_search,
+          icon: Icons.image_search_rounded,
           field: ImageField.instance,
         );
 

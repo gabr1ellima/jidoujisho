@@ -67,7 +67,7 @@ class _YoutubeVideoResultsPageState
         noItemsFoundIndicatorBuilder: (context) {
           return Center(
             child: JidoujishoPlaceholderMessage(
-              icon: Icons.search_off,
+              icon: Icons.search_off_rounded,
               message: t.no_search_results,
             ),
           );
@@ -113,7 +113,7 @@ class _YoutubeVideoResultsPageState
   Widget buildBackButton() {
     return JidoujishoIconButton(
       tooltip: t.back,
-      icon: Icons.arrow_back,
+      icon: Icons.arrow_back_rounded,
       onTap: () {
         Navigator.pop(context);
       },

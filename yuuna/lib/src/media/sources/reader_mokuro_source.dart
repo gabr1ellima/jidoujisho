@@ -109,7 +109,7 @@ class ReaderMokuroSource extends ReaderMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.tweaks,
-        icon: Icons.tune,
+        icon: Icons.tune_rounded,
         onTap: () {
           showDialog(
             context: context,
@@ -129,7 +129,7 @@ class ReaderMokuroSource extends ReaderMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.catalogs,
-        icon: Icons.collections_bookmark,
+        icon: Icons.collections_bookmark_rounded,
         onTap: () async {
           showDialog(
             context: context,
@@ -150,7 +150,7 @@ class ReaderMokuroSource extends ReaderMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.open_url,
-        icon: Icons.add_link,
+        icon: Icons.add_link_rounded,
         onTap: () async {
           await showDialog(
             context: context,
@@ -187,7 +187,7 @@ class ReaderMokuroSource extends ReaderMediaSource {
       child: JidoujishoIconButton(
         size: Theme.of(context).textTheme.titleLarge?.fontSize,
         tooltip: t.pick_file,
-        icon: Icons.upload_file,
+        icon: Icons.upload_file_rounded,
         onTap: () async {
           launchFilePicker(
             context: context,
