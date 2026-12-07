@@ -123,6 +123,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     _fastForwardSubscription?.cancel();
 
     WidgetsBinding.instance.removeObserver(this);
+    appModel.wordStatus.version.removeListener(refreshSubtitleWidget);
 
     _playerController.dispose();
 
@@ -567,6 +568,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     });
 
     _playerController.addListener(listener);
+    appModel.wordStatus.version.addListener(refreshSubtitleWidget);
 
     startHideTimer();
 
@@ -2459,6 +2461,16 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         },
       ),
       JidoujishoBottomSheetOption(
+        label: 'Highlight new words / words being learned',
+        icon: Icons.format_color_text_rounded,
+        active: appModel.isWordHighlightingEnabled,
+        action: () async {
+          appModel.toggleWordHighlighting();
+          _wordStylesText = null;
+          refreshSubtitleWidget();
+        },
+      ),
+      JidoujishoBottomSheetOption(
         label: t.player_option_change_mode,
         icon: Icons.play_circle_outline,
         action: () async {
@@ -2760,13 +2772,17 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   /// according to its index.
   List<InlineSpan> getSubtitleSpans(String text) {
     List<InlineSpan> spans = [];
+    List<TextStyle?> wordStyles = getWordStatusStyles(text);
+    TextStyle baseStyle = subtitleTextStyle;
 
     text.runes.forEachIndexed((index, rune) {
       String character = String.fromCharCode(rune);
+      TextStyle? wordStyle =
+          index < wordStyles.length ? wordStyles[index] : null;
       spans.add(
         TextSpan(
           text: character,
-          style: subtitleTextStyle,
+          style: wordStyle == null ? baseStyle : baseStyle.merge(wordStyle),
           recognizer: TapGestureRecognizer()
             ..onTapDown = (details) async {
               onTapDown(
@@ -2780,6 +2796,71 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     });
 
     return spans;
+  }
+
+  String? _wordStylesText;
+  int _wordStylesVersion = -1;
+  List<TextStyle?> _wordStylesCache = [];
+
+  /// Style per character (by rune index) from the status of the word it
+  /// belongs to: new words underlined in gold, words being learned with a
+  /// soft gold background, known and ignored words left as they are.
+  List<TextStyle?> getWordStatusStyles(String text) {
+    if (!appModel.isWordHighlightingEnabled) {
+      return const [];
+    }
+    int version = appModel.wordStatus.version.value;
+    if (_wordStylesText == text && _wordStylesVersion == version) {
+      return _wordStylesCache;
+    }
+
+    List<int> runes = text.runes.toList();
+    List<TextStyle?> styles = List<TextStyle?>.filled(runes.length, null);
+    final RegExp letter = RegExp(r'[A-Za-zА-Яа-яЁё\u0300\u0301\-]');
+
+    const TextStyle newWord = TextStyle(
+      decoration: TextDecoration.underline,
+      decorationColor: LinguifyColors.gold,
+      decorationThickness: 2,
+    );
+    TextStyle learningWord = TextStyle(
+      backgroundColor: LinguifyColors.gold.withOpacity(0.35),
+    );
+
+    int start = 0;
+    while (start < runes.length) {
+      if (!letter.hasMatch(String.fromCharCode(runes[start]))) {
+        start++;
+        continue;
+      }
+      int end = start;
+      while (end < runes.length &&
+          letter.hasMatch(String.fromCharCode(runes[end]))) {
+        end++;
+      }
+      String word = String.fromCharCodes(runes.sublist(start, end))
+          .replaceAll(RegExp(r'^-+|-+$'), '');
+      if (word.length > 1) {
+        String? form = appModel.dictionaryFormOfWord(word);
+        if (form != null) {
+          WordStatus? status = appModel.wordStatus.statusOf(form);
+          TextStyle? style = status == null
+              ? newWord
+              : status == WordStatus.learning
+                  ? learningWord
+                  : null;
+          for (int i = start; i < end; i++) {
+            styles[i] = style;
+          }
+        }
+      }
+      start = end;
+    }
+
+    _wordStylesText = text;
+    _wordStylesVersion = version;
+    _wordStylesCache = styles;
+    return styles;
   }
 
   void onTapDown({

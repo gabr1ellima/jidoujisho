@@ -1,3 +1,4 @@
+import 'package:yuuna/src/pages/implementations/my_words_page.dart';
 import 'package:change_notifier_builder/change_notifier_builder.dart';
 import 'package:flutter/material.dart';
 import 'package:spaces/spaces.dart';
@@ -195,9 +196,23 @@ class _HomePageState extends BasePageState<HomePage>
 
   List<Widget> buildActions() {
     return [
+      buildMyWordsButton(),
       buildCreatorButton(),
       buildShowMenuButton(),
     ];
+  }
+
+  /// Opens "Minhas palavras" (known / learning / ignored words).
+  Widget buildMyWordsButton() {
+    return JidoujishoIconButton(
+      tooltip: 'Minhas palavras',
+      icon: Icons.person_rounded,
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const MyWordsPage()),
+        );
+      },
+    );
   }
 
   Widget buildResumeButton() {

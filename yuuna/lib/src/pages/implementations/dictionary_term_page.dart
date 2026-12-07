@@ -89,9 +89,14 @@ class DictionaryTermPage extends ConsumerWidget {
             color: cardColor?.withOpacity(opacity) ??
                 (appModel.isDarkMode
                     ? Color.fromRGBO(16, 16, 16, opacity)
-                    : Color.fromRGBO(249, 249, 249, opacity)),
+                    : Colors.white.withOpacity(opacity)),
             elevation: 0,
-            shape: const RoundedRectangleBorder(),
+            margin: const EdgeInsets.symmetric(vertical: 3),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(
+                  Radius.circular(LinguifyColors.radiusMedium)),
+              side: BorderSide(color: LinguifyColors.outline),
+            ),
           ),
         ),
         SliverPadding(
@@ -113,6 +118,8 @@ class DictionaryTermPage extends ConsumerWidget {
                     if (heading.tags.isNotEmpty) const Space.normal(),
                     if (heading.tags.isNotEmpty)
                       _DictionaryTermTagsWrap(heading: heading),
+                    const Space.normal(),
+                    WordStatusButtons(heading: heading),
                     const Space.normal(),
                     _DictionaryTermFreqList(
                       heading: heading,
@@ -510,6 +517,102 @@ class _DictionaryTermTopRow extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+
+/// "Conheço / Aprendendo / Ignorar" buttons. The status is saved for the
+/// dictionary form (кни́га), so it covers every inflected form.
+class WordStatusButtons extends ConsumerStatefulWidget {
+  /// Create the buttons for a dictionary result.
+  const WordStatusButtons({required this.heading, super.key});
+
+  /// The dictionary result.
+  final DictionaryHeading heading;
+
+  @override
+  ConsumerState<WordStatusButtons> createState() => _WordStatusButtonsState();
+}
+
+class _WordStatusButtonsState extends ConsumerState<WordStatusButtons> {
+  @override
+  Widget build(BuildContext context) {
+    AppModel appModel = ref.watch(appProvider);
+    WordStatusStore store = appModel.wordStatus;
+    String word = WordStatusStore.dictionaryFormOf(widget.heading);
+
+    return ValueListenableBuilder<int>(
+      valueListenable: store.version,
+      builder: (context, _, __) {
+        WordStatus? current = store.statusOf(word);
+        return Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            for (WordStatus status in WordStatus.values)
+              _statusChip(
+                status: status,
+                selected: current == status,
+                onTap: () {
+                  store.setStatus(
+                    word,
+                    current == status ? null : status,
+                    display: word,
+                  );
+                },
+              ),
+            if (current == null)
+              Text(
+                'nova',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: LinguifyColors.inkMuted,
+                    ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _statusChip({
+    required WordStatus status,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: selected ? status.color : Colors.transparent,
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: selected ? status.color : LinguifyColors.outline,
+        ),
+      ),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                status.icon,
+                size: 16,
+                color: selected ? Colors.white : LinguifyColors.navy,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                status.label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: selected ? Colors.white : LinguifyColors.navy,
+                    ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

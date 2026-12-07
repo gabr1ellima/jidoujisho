@@ -141,6 +141,9 @@ class AppModel with ChangeNotifier {
   /// Used for accessing persistent key-value data. See [initialise].
   late final Box _preferences;
 
+  /// Words the user marked as known, learning or ignored (stored locally).
+  late final WordStatusStore wordStatus;
+
   /// Used for accessing persistent dictonary history. See [initialise].
   late final Box<int> _dictionaryHistory;
 
@@ -1262,6 +1265,7 @@ class AppModel with ChangeNotifier {
     /// Initialise persistent key-value store.
     await Hive.initFlutter();
     _preferences = await Hive.openBox('appModel');
+    wordStatus = await WordStatusStore.open();
     _dictionaryHistory = await Hive.openBox('dictionaryHistory');
 
     /// Perform startup activities unnecessary to further initialisation here.
@@ -2254,6 +2258,16 @@ class AppModel with ChangeNotifier {
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
       );
+
+      /// A word turned into a card is being learned (unless already known).
+      String term =
+          (creatorFieldValues.textValues[TermField.instance] ?? '').trim();
+      if (term.isNotEmpty && !term.contains('\n')) {
+        String form = dictionaryFormOfWord(term) ?? term;
+        if (wordStatus.statusOf(form) == null) {
+          await wordStatus.setStatus(form, WordStatus.learning, display: form);
+        }
+      }
 
       onSuccess.call();
     } on PlatformException {
@@ -3435,6 +3449,56 @@ class AppModel with ChangeNotifier {
   void togglePlayerListeningComprehensionMode() async {
     await _preferences.put('player_listening_comprehension_mode',
         !isPlayerListeningComprehensionMode);
+  }
+
+  final Map<String, String> _dictionaryFormCache = {};
+
+  /// Dictionary form of a written word (книгами → кни́га), looked up in the
+  /// imported dictionaries. Null when no dictionary has the word (names,
+  /// numbers, typos), so such words are never highlighted as new.
+  String? dictionaryFormOfWord(String word) {
+    String key = WordStatusStore.normalise(word);
+    if (key.isEmpty) {
+      return null;
+    }
+    String? cached = _dictionaryFormCache[key];
+    if (cached != null) {
+      return cached.isEmpty ? null : cached;
+    }
+
+    String form = '';
+    try {
+      List<DictionaryHeading> headings = _database.dictionaryHeadings
+          .where()
+          .termEqualTo(key)
+          .limit(5)
+          .findAllSync();
+      for (DictionaryHeading heading in headings) {
+        heading.entries.loadSync();
+        if (heading.entries.isNotEmpty) {
+          form = WordStatusStore.dictionaryFormOf(heading);
+          break;
+        }
+      }
+    } catch (e) {
+      form = '';
+    }
+    if (_dictionaryFormCache.length > 20000) {
+      _dictionaryFormCache.clear();
+    }
+    _dictionaryFormCache[key] = form;
+    return form.isEmpty ? null : form;
+  }
+
+  /// Whether words in subtitles are coloured by status (new words
+  /// underlined, words being learned highlighted).
+  bool get isWordHighlightingEnabled {
+    return _preferences.get('word_highlighting', defaultValue: true);
+  }
+
+  /// Turn word highlighting in subtitles on or off.
+  void toggleWordHighlighting() async {
+    await _preferences.put('word_highlighting', !isWordHighlightingEnabled);
   }
 
   /// Playback speed of the video player (remembered between videos).
