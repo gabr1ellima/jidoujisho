@@ -177,6 +177,23 @@ PM_POS = {'NOUN': 'noun', 'ADJF': 'adjective', 'ADJS': 'adjective', 'COMP': 'adj
           'CONJ': 'conj', 'PRCL': 'particle', 'INTJ': 'intj'}
 
 
+# Wiktionary and OpenCorpora disagree on some parts of speech (наш is a
+# determiner/pronoun in Wiktionary but an adjective in OpenCorpora, один a
+# numeral vs adjective, names are nouns). Which pymorphy POS may supply forms.
+POS_COMPAT = {
+    'pron': {'pron', 'adjective', 'num', 'noun'},
+    'det': {'adjective', 'pron', 'num'},
+    'num': {'num', 'adjective', 'noun'},
+    'name': {'noun', 'adjective'},
+    'other': {'pron', 'adjective', 'num', 'adv', 'noun'},
+    'noun': {'noun'},
+    'verb': {'verb'},
+    'adjective': {'adjective'},
+    'adv': {'adv', 'adjective'},
+    'pred': {'pred', 'adv'},
+}
+
+
 # ---------------------------------------------------------------- load sources
 def load_wiktionary(path):
     """Return {lemma: {'pos_blocks': [(pos, [senses])], 'stressed': {bare: stressed}}}"""
@@ -313,8 +330,9 @@ def main():
         known = {bare(f).lower() for f in r['forms']}
         known.add(low)
         st_map = WK.get(b, {}).get('stressed', {})
+        allowed = POS_COMPAT.get(r['pos'], {r['pos']})
         for p in morph.parse(low):
-            if p.normal_form != low or PM_POS.get(p.tag.POS) != r['pos']:
+            if p.normal_form != low or PM_POS.get(p.tag.POS) not in allowed:
                 continue
             for f in p.lexeme:
                 w = f.word

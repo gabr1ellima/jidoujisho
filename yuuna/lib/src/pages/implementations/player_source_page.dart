@@ -992,6 +992,13 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       child: buildScrubDetectors(),
       onTap: () {
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+
+        /// A tap outside the open dictionary closes it (and resumes playback
+        /// if it was paused for the lookup), instead of toggling the menu.
+        if (isDictionaryShown) {
+          onDictionaryDismiss();
+          return;
+        }
         toggleMenuVisibility();
       },
       onHorizontalDragStart: (details) {
