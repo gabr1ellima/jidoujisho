@@ -536,16 +536,14 @@ class PlayerYoutubeSource extends PlayerMediaSource {
     required StreamManifest manifest,
     required VideoQuality quality,
   }) {
-    List<VideoStreamInfo> muxed = manifest.muxed
-        .where((e) => e.videoCodec.contains('avc1'))
+    List<VideoStreamInfo> muxed = preferAvc(manifest.muxed)
         .where((e) => e.videoQuality == quality)
         .toList();
     if (muxed.isNotEmpty) {
       return muxed.withHighestBitrate().url.toString();
     }
 
-    return manifest.videoOnly
-        .where((e) => e.videoCodec.contains('avc1'))
+    return preferAvc(manifest.videoOnly)
         .where((e) => e.videoQuality == quality)
         .withHighestBitrate()
         .url
@@ -599,14 +597,10 @@ class PlayerYoutubeSource extends PlayerMediaSource {
   List<VideoQuality> getVideoQualities(
     StreamManifest manifest,
   ) {
-    List<VideoQuality> muxed = manifest.muxed
-        .where((e) => e.videoCodec.contains('avc1'))
-        .map((e) => e.videoQuality)
-        .toList();
-    List<VideoQuality> videoOnly = manifest.videoOnly
-        .where((e) => e.videoCodec.contains('avc1'))
-        .map((e) => e.videoQuality)
-        .toList();
+    List<VideoQuality> muxed =
+        preferAvc(manifest.muxed).map((e) => e.videoQuality).toList();
+    List<VideoQuality> videoOnly =
+        preferAvc(manifest.videoOnly).map((e) => e.videoQuality).toList();
 
     List<VideoQuality> qualities = [
       ...muxed,
@@ -1161,21 +1155,30 @@ class PlayableStreamManifest {
 const String _browserUserAgent =
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.18 Safari/537.36';
 
+/// H.264 streams play everywhere; use other codecs only if there is no H.264.
+List<T> preferAvc<T extends VideoStreamInfo>(Iterable<T> streams) {
+  List<T> avc = streams.where((e) => e.videoCodec.contains('avc1')).toList();
+  return avc.isNotEmpty ? avc : streams.toList();
+}
+
 /// YouTube keeps changing which of its own app clients give streams that can
-/// be played without extra tokens. Try several, and keep the first one whose
-/// video URL actually answers, instead of handing the player a URL that
-/// YouTube refuses (which shows as a black screen).
+/// be played without extra tokens, and often refuses the separate
+/// video/audio streams (higher qualities) while still serving the combined
+/// 360p one. Try several clients and check real URLs before playing:
+///   1. a client whose separate video and audio streams answer: all qualities
+///   2. otherwise a client whose combined stream answers: 360p only
+/// Handing the player a refused URL is what shows as a black screen.
 Future<PlayableStreamManifest> getPlayableStreamManifest(
     YoutubeExplode yt, String videoId) async {
   List<YoutubeApiClient> clients = [
+    YoutubeApiClient.visionOs,
     YoutubeApiClient.androidSdkless,
     YoutubeApiClient.androidVr,
     YoutubeApiClient.ios,
-    YoutubeApiClient.android,
     YoutubeApiClient.mweb,
   ];
 
-  PlayableStreamManifest? fallback;
+  PlayableStreamManifest? muxedOnly;
   List<String> errors = [];
 
   for (YoutubeApiClient client in clients) {
@@ -1191,35 +1194,52 @@ Future<PlayableStreamManifest> getPlayableStreamManifest(
           (client.payload['context']?['client']?['userAgent'] as String?) ??
               _browserUserAgent;
 
-      StreamInfo? probe = [
-        ...manifest.muxed.where((e) => e.videoCodec.contains('avc1')),
-        ...manifest.videoOnly.where((e) => e.videoCodec.contains('avc1')),
-      ].firstOrNull;
-      if (probe == null) {
-        errors.add('$clientName: no playable video streams');
+      List<MuxedStreamInfo> muxed = preferAvc(manifest.muxed);
+      List<VideoOnlyStreamInfo> videoOnly = preferAvc(manifest.videoOnly);
+      List<AudioOnlyStreamInfo> audioOnly = manifest.audioOnly.toList();
+
+      if (muxed.isEmpty && videoOnly.isEmpty) {
+        errors.add('$clientName: no video streams');
         continue;
       }
+      List<bool> checks = await Future.wait([
+        muxed.isEmpty
+            ? Future.value(false)
+            : isStreamUrlReachable(muxed.first.url, userAgent: userAgent),
+        videoOnly.isEmpty || audioOnly.isEmpty
+            ? Future.value(false)
+            : isStreamUrlReachable(videoOnly.first.url, userAgent: userAgent),
+        audioOnly.isEmpty
+            ? Future.value(false)
+            : isStreamUrlReachable(audioOnly.first.url, userAgent: userAgent),
+      ]);
+      bool muxedOk = checks[0];
+      bool adaptiveOk = checks[1] && checks[2];
 
-      PlayableStreamManifest candidate =
-          PlayableStreamManifest(manifest, userAgent);
-      fallback ??= candidate;
-
-      if (await isStreamUrlReachable(probe.url, userAgent: userAgent)) {
-        debugPrint('YouTube streams from client $clientName');
-        return candidate;
+      if (adaptiveOk) {
+        debugPrint('YouTube: all qualities from client $clientName');
+        return PlayableStreamManifest(manifest, userAgent);
       }
-      errors.add('$clientName: stream URL refused');
+      if (muxedOk) {
+        /// Keep only the combined streams, so no refused quality is offered.
+        muxedOnly ??=
+            PlayableStreamManifest(StreamManifest(manifest.muxed), userAgent);
+        errors.add('$clientName: only combined (360p) stream answers');
+      } else {
+        errors.add('$clientName: stream URLs refused');
+      }
     } catch (e) {
       errors.add('$clientName: $e');
     }
   }
 
-  if (fallback != null) {
-    debugPrint('No checked YouTube client worked: ${errors.join(' | ')}');
-    return fallback;
+  if (muxedOnly != null) {
+    debugPrint('YouTube: 360p only. ${errors.join(' | ')}');
+    return muxedOnly;
   }
 
-  throw Exception('YouTube: ${errors.join('\n')}');
+  throw Exception(
+      'YouTube refused every stream.\n\n${errors.join('\n')}');
 }
 
 /// Asks for the first bytes of a stream to see if YouTube serves it.

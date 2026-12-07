@@ -79,6 +79,31 @@ class YoutubeApiClient {
     },
   }, 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false');
 
+  /// Apple Vision Pro client (added for jidoujisho+, from yt-dlp 2026.12.06).
+  /// yt-dlp's default client when no JavaScript runtime is available: it
+  /// needs neither a PO token nor the JS player. "Made for kids" videos are
+  /// not available with this client.
+  static const visionOs = YoutubeApiClient({
+    'context': {
+      'client': {
+        'clientName': 'VISIONOS',
+        'clientVersion': '1.02',
+        'deviceMake': 'Apple',
+        'deviceModel': 'RealityDevice17,1',
+        'userAgent':
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 15_7_3) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+        'osName': 'visionOS',
+        'osVersion': '26.5.23O471',
+        'hl': 'en',
+        'timeZone': 'UTC',
+        'utcOffsetMinutes': 0,
+      },
+    },
+  }, 'https://www.youtube.com/youtubei/v1/player?prettyPrint=false',
+      headers: {
+        'X-Youtube-Client-Name': '101',
+      });
+
   /// Has limited streams but doesn't require signature deciphering.
   /// As opposed to [android], this works only for music.
   static const androidMusic = YoutubeApiClient({

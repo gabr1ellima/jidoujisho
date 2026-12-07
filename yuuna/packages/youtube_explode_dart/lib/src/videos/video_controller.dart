@@ -35,7 +35,8 @@ class VideoController {
           }
         }
     };
-    if (body['context']!['client']['clientName'] == 'IOS') {
+    if (body['context']!['client']['clientName'] == 'IOS' ||
+        body['context']!['client']['clientName'] == 'VISIONOS') {
       body['context']!['client']!['visitorData'] =
           await _extractVisitorData(httpClient, client);
     }
