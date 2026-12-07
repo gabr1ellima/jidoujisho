@@ -3437,6 +3437,29 @@ class AppModel with ChangeNotifier {
         !isPlayerListeningComprehensionMode);
   }
 
+  /// Playback speed of the video player (remembered between videos).
+  double get playerPlaybackSpeed {
+    return (_preferences.get('player_playback_speed', defaultValue: 1.0)
+            as num)
+        .toDouble();
+  }
+
+  /// Remember the video player's playback speed.
+  void setPlayerPlaybackSpeed(double speed) async {
+    await _preferences.put('player_playback_speed', speed);
+  }
+
+  /// Whether the study controls (previous/repeat/next line, loop, speed)
+  /// are shown above the player bar.
+  bool get isPlayerStudyBarShown {
+    return _preferences.get('player_study_bar_shown', defaultValue: true);
+  }
+
+  /// Show or hide the study controls above the player bar.
+  void togglePlayerStudyBarShown() async {
+    await _preferences.put('player_study_bar_shown', !isPlayerStudyBarShown);
+  }
+
   /// Whether a translation (second) subtitle line is picked automatically
   /// when a video opens. Remembers the user's last choice in the player.
   bool get isPlayerTranslationEnabled {

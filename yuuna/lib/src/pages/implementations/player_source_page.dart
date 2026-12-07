@@ -80,6 +80,10 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   final ValueNotifier<Subtitle?> _secondarySubtitle =
       ValueNotifier<Subtitle?>(null);
 
+  /// Current playback speed, shown on the speed button.
+  late final ValueNotifier<double> _speedNotifier =
+      ValueNotifier<double>(appModel.playerPlaybackSpeed);
+
   /// Whether the blurred translation line has been tapped to reveal it.
   final ValueNotifier<bool> _secondaryRevealed = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _transcriptOpenNotifier =
@@ -481,6 +485,10 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       }
 
       initialiseEmbeddedSubtitles(_playerController);
+
+      if (_speedNotifier.value != 1.0) {
+        _playerController.setPlaybackSpeed(_speedNotifier.value);
+      }
 
       Future.delayed(const Duration(seconds: 5), () {
         appModel.blockCreatorInitialMedia = false;
@@ -1260,29 +1268,238 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   Widget buildMenuContent() {
     return Align(
       alignment: Alignment.bottomCenter,
-      child: Container(
-        height: _menuHeight,
-        color: theme.cardColor.withOpacity(0.8),
-        child: GestureDetector(
-          onTap: toggleMenuVisibility,
-          child: AbsorbPointer(
-            absorbing: _isMenuHidden.value,
-            child: Row(
-              children: [
-                const Space.small(),
-                buildPlayButton(),
-                buildDurationAndPosition(),
-                buildSlider(),
-                buildSourceButton(),
-                buildAudioSubtitlesButton(),
-                buildOptionsButton(),
-                const Space.small(),
-              ],
-            ),
+      child: AbsorbPointer(
+        absorbing: _isMenuHidden.value,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (appModel.isPlayerStudyBarShown) buildStudyBar(),
+              if (appModel.isPlayerStudyBarShown) const SizedBox(height: 6),
+              Container(
+                height: _menuHeight,
+                decoration: BoxDecoration(
+                  color: theme.cardColor.withOpacity(0.92),
+                  borderRadius:
+                      BorderRadius.circular(LinguifyColors.radiusMedium),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x330A1730),
+                      blurRadius: 16,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: GestureDetector(
+                  onTap: toggleMenuVisibility,
+                  child: Row(
+                    children: [
+                      const Space.small(),
+                      buildPlayButton(),
+                      buildDurationAndPosition(),
+                      buildSlider(),
+                      buildSourceButton(),
+                      buildAudioSubtitlesButton(),
+                      buildOptionsButton(),
+                      const Space.small(),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
+  }
+
+  /// Study controls: previous line, repeat line, loop line, next line and
+  /// playback speed, in one pill above the player bar.
+  Widget buildStudyBar() {
+    return MultiValueListenableBuilder(
+      valueListenables: [
+        _shadowingSubtitle,
+        _speedNotifier,
+      ],
+      builder: (context, values, _) {
+        Subtitle? looping = values.elementAt(0);
+        double speed = values.elementAt(1);
+
+        Widget button({
+          required IconData icon,
+          required String tooltip,
+          required VoidCallback onTap,
+          bool active = false,
+        }) {
+          return Tooltip(
+            message: tooltip,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(LinguifyColors.radiusSmall),
+              onTap: () {
+                cancelHideTimer();
+                onTap();
+                restartHideTimer();
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: active ? LinguifyColors.gold : Colors.transparent,
+                  borderRadius:
+                      BorderRadius.circular(LinguifyColors.radiusSmall),
+                ),
+                child: Icon(
+                  icon,
+                  size: 22,
+                  color: LinguifyColors.navy,
+                ),
+              ),
+            ),
+          );
+        }
+
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          decoration: BoxDecoration(
+            color: theme.cardColor.withOpacity(0.92),
+            borderRadius: BorderRadius.circular(LinguifyColors.radiusMedium),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              button(
+                icon: Icons.skip_previous_rounded,
+                tooltip: 'Previous line',
+                onTap: () => seekToAdjacentSubtitle(forward: false),
+              ),
+              button(
+                icon: Icons.replay_rounded,
+                tooltip: 'Repeat line',
+                onTap: repeatCurrentSubtitle,
+              ),
+              button(
+                icon: Icons.repeat_one_rounded,
+                tooltip: 'Loop line',
+                active: looping != null,
+                onTap: setShadowingSubtitle,
+              ),
+              button(
+                icon: Icons.skip_next_rounded,
+                tooltip: 'Next line',
+                onTap: () => seekToAdjacentSubtitle(forward: true),
+              ),
+              Tooltip(
+                message: 'Playback speed',
+                child: InkWell(
+                  borderRadius:
+                      BorderRadius.circular(LinguifyColors.radiusSmall),
+                  onTap: () {
+                    cancelHideTimer();
+                    showSpeedSheet();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: speed != 1.0
+                          ? LinguifyColors.gold
+                          : Colors.transparent,
+                      borderRadius:
+                          BorderRadius.circular(LinguifyColors.radiusSmall),
+                    ),
+                    child: Text(
+                      '${speed.toStringAsFixed(speed == speed.roundToDouble() ? 1 : 2)}×',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: LinguifyColors.navy,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// Restarts the timer that hides the menu while playing.
+  void restartHideTimer() {
+    _menuHideTimer?.cancel();
+    _menuHideTimer = Timer(const Duration(seconds: 3), () {
+      if (_playingNotifier.value) {
+        _isMenuHidden.value = true;
+      }
+    });
+  }
+
+  /// Jumps to the start of the next line, or to the start of the current or
+  /// previous line (like the previous-track button of a music player).
+  Future<void> seekToAdjacentSubtitle({required bool forward}) async {
+    List<Subtitle> subtitles = _subtitleItem.controller.subtitles;
+    if (subtitles.isEmpty) {
+      return;
+    }
+
+    Duration position = _positionNotifier.value + subtitleDelay;
+    Subtitle? target;
+
+    if (forward) {
+      target = subtitles.firstWhereOrNull(
+          (e) => e.start > position + const Duration(milliseconds: 200));
+    } else {
+      Subtitle? current = subtitles.lastWhereOrNull((e) => e.start <= position);
+      if (current == null) {
+        target = subtitles.first;
+      } else if (position - current.start > const Duration(milliseconds: 1500)) {
+        target = current;
+      } else {
+        int index = subtitles.indexOf(current);
+        target = index > 0 ? subtitles[index - 1] : current;
+      }
+    }
+
+    if (target == null) {
+      return;
+    }
+
+    _autoPauseNotifier.value = null;
+    _autoPauseMemory = null;
+    if (_shadowingSubtitle.value != null) {
+      _shadowingSubtitle.value = target;
+    }
+    await _playerController.seekTo(target.start - subtitleDelay);
+    _bufferingNotifier.value = true;
+    _listeningSubtitle.value = target;
+  }
+
+  /// Lets the user pick a playback speed (remembered for next videos).
+  Future<void> showSpeedSheet() async {
+    const List<double> speeds = [0.5, 0.65, 0.75, 0.85, 1.0, 1.15, 1.25, 1.5];
+    await showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      builder: (_) => JidoujishoBottomSheet(
+        scrollToExtent: false,
+        options: speeds
+            .map(
+              (speed) => JidoujishoBottomSheetOption(
+                label: speed == 1.0 ? '1.0× (normal)' : '$speed×',
+                icon: Icons.speed_rounded,
+                active: _speedNotifier.value == speed,
+                action: () async {
+                  _speedNotifier.value = speed;
+                  appModel.setPlayerPlaybackSpeed(speed);
+                  await _playerController.setPlaybackSpeed(speed);
+                },
+              ),
+            )
+            .toList(),
+      ),
+    );
+    restartHideTimer();
   }
 
   /// This shows the play/pause button in the bottomleft of the screen.
@@ -1780,19 +1997,6 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         },
       ),
       JidoujishoBottomSheetOption(
-        label: appModel.isPlayerTranslationBlurred
-            ? 'Translation: blurred until tapped'
-            : 'Translation: always visible',
-        icon: appModel.isPlayerTranslationBlurred
-            ? Icons.blur_on_rounded
-            : Icons.blur_off_rounded,
-        action: () async {
-          appModel.togglePlayerTranslationBlurred();
-          _secondaryRevealed.value = false;
-          refreshSubtitleWidget();
-        },
-      ),
-      JidoujishoBottomSheetOption(
         label: t.player_align_subtitle_transcript,
         icon: Icons.timer_rounded,
         action: () async {
@@ -2135,7 +2339,22 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   /// line under the main subtitle.
   List<JidoujishoBottomSheetOption> getSecondarySubtitleDialogOptions(
       Map<int, String> embeddedTracks) {
-    List<JidoujishoBottomSheetOption> options = [];
+    List<JidoujishoBottomSheetOption> options = [
+      JidoujishoBottomSheetOption(
+        label: appModel.isPlayerTranslationBlurred
+            ? 'Blurred until tapped (tap to show always)'
+            : 'Always visible (tap to blur until tapped)',
+        icon: appModel.isPlayerTranslationBlurred
+            ? Icons.blur_on_rounded
+            : Icons.blur_off_rounded,
+        active: appModel.isPlayerTranslationBlurred,
+        action: () async {
+          appModel.togglePlayerTranslationBlurred();
+          _secondaryRevealed.value = false;
+          refreshSubtitleWidget();
+        },
+      ),
+    ];
     for (SubtitleItem item in _subtitleItems) {
       options.add(
         JidoujishoBottomSheetOption(
@@ -2228,6 +2447,17 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   /// This lists the options available when the bottom-right option is tapped.
   List<JidoujishoBottomSheetOption> getOptions() {
     List<JidoujishoBottomSheetOption> options = [
+      JidoujishoBottomSheetOption(
+        label: 'Study controls (previous / repeat / loop / next / speed)',
+        icon: Icons.school_rounded,
+        active: appModel.isPlayerStudyBarShown,
+        action: () async {
+          appModel.togglePlayerStudyBarShown();
+          _isMenuHidden.value = !_isMenuHidden.value;
+          _isMenuHidden.value = !_isMenuHidden.value;
+          setState(() {});
+        },
+      ),
       JidoujishoBottomSheetOption(
         label: t.player_option_change_mode,
         icon: Icons.play_circle_outline,
