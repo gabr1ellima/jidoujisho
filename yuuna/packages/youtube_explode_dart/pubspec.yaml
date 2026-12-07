@@ -1,0 +1,31 @@
+# Vendored copy of https://github.com/Hexer10/youtube_explode_dart
+# (commit 44a39a65d8e274806247d52af8f0bacd77691d38, version 3.1.0, BSD-3-Clause).
+# Only change: dependency lower bounds relaxed so it resolves with the
+# Flutter 3.13 SDK this app is built with (the APIs used exist there).
+name: youtube_explode_dart
+description: A port in dart of the youtube explode library. Supports several API functions without the need of Youtube API Key.
+version: 3.1.0+jidoujisho
+homepage: https://github.com/Hexer10/youtube_explode_dart
+
+topics:
+  - youtube
+  - video
+  - streams
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  collection: ^1.17.0
+  freezed_annotation: '>=2.2.0 <4.0.0'
+  html: ^0.15.0
+  http: ^1.0.0
+  http_parser: ^4.0.0
+  json_annotation: ^4.9.0
+  meta: ^1.7.0
+  xml: ^6.1.0
+  logging: ^1.1.1
+  unicode: ^1.0.0
+  crypto: ^3.0.3
+  path: ^1.8.3
+

@@ -142,10 +142,10 @@ dependencies:
       ref: 40464c75e908f57f458597ef4912f5273ab89b1a
       path: wakelock
   web_socket_channel: ^2.3.0
+  # Up-to-date YouTube extraction (androidSdkless client, Android captions
+  # API). See packages/youtube_explode_dart/pubspec.yaml.
   youtube_explode_dart:
-    git:
-      url: https://github.com/Coronon/youtube_explode_dart
-      ref: caa3023386dbc10e69c99f49f491148094874671
+    path: packages/youtube_explode_dart
   
 dependency_overrides:
   collection: ^1.17.2
