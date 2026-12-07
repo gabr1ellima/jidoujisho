@@ -320,6 +320,46 @@ def main():
                 if st:
                     r['readings'].append(st)
 
+    # curated supplement (slang, profanity, abbreviations, expressions)
+    sup_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'supplement_ru_en.tsv')
+    added_sup = 0
+    if os.path.exists(sup_path):
+        for line in open(sup_path, encoding='utf-8'):
+            if line.startswith('#') or not line.strip():
+                continue
+            term, stressed, pos, gloss = line.rstrip('\n').split('\t')
+            r = rec(term, pos)
+            if r['senses'] or r['or_en']:
+                continue
+            r['readings'] = [stressed]
+            r['senses'] = [g.strip() for g in gloss.split(';;') if g.strip()]
+            added_sup += 1
+    print('supplement entries:', added_sup)
+
+    # reflexive/passive -ся verbs missing as separate entries
+    # (производиться, рассматриваться): point them to the base verb
+    added_refl = 0
+    for (b, pos), r in list(lemmas.items()):
+        if pos != 'verb' or ' ' in b or not (r['senses'] or r['or_en']):
+            continue
+        refl = b + ('сь' if b[-1:] in 'аеёиоуыэюя' else 'ся')
+        ex = lemmas.get((refl, 'verb'))
+        if (ex is not None and (ex['senses'] or any(en.strip() for _, en in ex['or_en']))) \
+                or zipf(refl) < 1.5:
+            continue
+        if not any(p.normal_form == refl and p.tag.POS == 'INFN' for p in morph.parse(refl)):
+            continue
+        base = r['readings'][0] if r['readings'] else b
+        senses = (r['senses'] or [en for _, en in r['or_en']])[:4]
+        n = rec(refl, 'verb')
+        if not n['readings']:
+            n['readings'] = [base + ('сь' if refl.endswith('сь') else 'ся')]
+        if not n['info'] and r['info'].get('aspect'):
+            n['info'] = {'aspect': r['info'].get('aspect')}
+        n['senses'] = [f"reflexive or passive of {base}: " + senses[0]] + senses[1:]
+        added_refl += 1
+    print('reflexive verbs added:', added_refl)
+
     # extra forms from pymorphy (only forms attested in the wordfreq corpus)
     added_pm = 0
     for r in lemmas.values():
@@ -409,8 +449,8 @@ def main():
             imp = g('imperativo sing.')
             if imp:
                 lines.append('Imperativo: ' + imp)
-            partner = r['info'].get('partner')
-            if partner:
+            partner = (r['info'].get('partner') or '').strip()
+            if partner and partner not in PLACEHOLDER_FORMS:
                 other = {'imperfective': 'perf.', 'perfective': 'imperf.'}.get(asp, '')
                 lines.append(f"Par de aspecto: {partner}" + (f" ({other})" if other else ''))
         elif r['pos'] == 'adjective':
