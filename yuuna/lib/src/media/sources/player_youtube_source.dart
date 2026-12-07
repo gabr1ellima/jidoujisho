@@ -91,6 +91,15 @@ class PlayerYoutubeSource extends PlayerMediaSource {
   final Map<String, StreamManifest> _streamManifestCache =
       <String, StreamManifest>{};
 
+  /// Videos whose owners do not allow the embedded YouTube player; these
+  /// open in the classic player.
+  final Set<String> _embedBlocked = {};
+
+  /// Remember that a video cannot use the embedded YouTube player.
+  void markEmbedBlocked(String videoId) {
+    _embedBlocked.add(videoId);
+  }
+
   /// User agent that each video's stream URLs were checked with.
   final Map<String, String> _userAgentCache = {};
   final Map<String, Map<int, VideoSearchList>> _searchListCache =
@@ -335,6 +344,9 @@ class PlayerYoutubeSource extends PlayerMediaSource {
         translationLanguageCode: translationCode,
       );
       VideoManifest videoManifest = await compute(computeManifests, params);
+      if (videoManifest.streamError != null && !appModel.isYoutubeHdPlayer) {
+        throw Exception(videoManifest.streamError);
+      }
       _streamManifestCache[videoId] = videoManifest.streamManifest;
       if (videoManifest.userAgent != null) {
         _userAgentCache[videoId] = videoManifest.userAgent!;
@@ -361,13 +373,28 @@ class PlayerYoutubeSource extends PlayerMediaSource {
     required WidgetRef ref,
     required MediaItem item,
   }) async {
-    String dataSource = await getDataSource(item);
-    String audioUrl = await getAudioUrl(item, dataSource);
-
     int startTime = item.position;
     if (item.duration - item.position < 60) {
       startTime = 0;
     }
+
+    String videoId = VideoId(item.mediaIdentifier).value;
+    if (appModel.isYoutubeHdPlayer && !_embedBlocked.contains(videoId)) {
+      /// HD: YouTube's own player. The combined 360p stream (which YouTube
+      /// still serves) is kept as the source for card audio and images.
+      StreamManifest manifest = getStreamManifest(item);
+      String exportUrl = preferAvc(manifest.muxed).firstOrNull?.url.toString() ??
+          preferAvc(manifest.videoOnly).firstOrNull?.url.toString() ??
+          '';
+      return YoutubeWebPlayerController(
+        exportUrl: exportUrl,
+        videoId: videoId,
+        startTime: startTime,
+      );
+    }
+
+    String dataSource = await getDataSource(item);
+    String audioUrl = await getAudioUrl(item, dataSource);
 
     List<String> videoParams = [
       VlcVideoOptions.dropLateFrames(false),
@@ -590,6 +617,9 @@ class PlayerYoutubeSource extends PlayerMediaSource {
   /// Used to get the audio source for a video.
   Future<String> getAudioExportUrl(MediaItem item, String dataSource) async {
     StreamManifest manifest = getStreamManifest(item);
+    if (manifest.audio.isEmpty) {
+      return dataSource;
+    }
     return manifest.audio.first.url.toString();
   }
 
@@ -936,10 +966,14 @@ class VideoManifest {
     required this.closedCaptionManifest,
     required this.subtitlesByLanguageCache,
     this.userAgent,
+    this.streamError,
   });
 
   /// User agent the stream URLs were checked with, passed on to the player.
   final String? userAgent;
+
+  /// Set when no stream could be used.
+  final String? streamError;
 
   /// Contains streaming URL information.
   final StreamManifest streamManifest;
@@ -1136,13 +1170,17 @@ Future<VideoManifest> computeManifests(ComputeManifestParams params) async {
     closedCaptionManifest: closedCaptionManifest,
     subtitlesByLanguageCache: subtitlesByLanguageCache,
     userAgent: playable.userAgent,
+    streamError: playable.error,
   );
 }
 
 /// A stream manifest together with the user agent its URLs work with.
 class PlayableStreamManifest {
   /// Initialise this object.
-  const PlayableStreamManifest(this.manifest, this.userAgent);
+  const PlayableStreamManifest(this.manifest, this.userAgent, {this.error});
+
+  /// Why no stream could be used (the HD player can still play the video).
+  final String? error;
 
   /// The streams.
   final StreamManifest manifest;
@@ -1238,8 +1276,11 @@ Future<PlayableStreamManifest> getPlayableStreamManifest(
     return muxedOnly;
   }
 
-  throw Exception(
-      'YouTube refused every stream.\n\n${errors.join('\n')}');
+  return PlayableStreamManifest(
+    StreamManifest(const []),
+    _browserUserAgent,
+    error: 'YouTube refused every stream.\n\n${errors.join('\n')}',
+  );
 }
 
 /// Asks for the first bytes of a stream to see if YouTube serves it.

@@ -582,9 +582,36 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   Subtitle? _autoPauseMemory;
   bool _lastPlayingState = true;
 
+  bool _fallingBackToClassic = false;
+
   /// This is called each time the player ticks.
   void listener() async {
     if (!mounted) {
+      return;
+    }
+
+    /// The owner of this video does not allow the embedded YouTube player:
+    /// reopen it in the classic player.
+    VlcPlayerController controller = _playerController;
+    if (controller is YoutubeWebPlayerController &&
+        controller.embedBlocked &&
+        !_fallingBackToClassic &&
+        widget.source is PlayerYoutubeSource) {
+      _fallingBackToClassic = true;
+      (widget.source as PlayerYoutubeSource)
+          .markEmbedBlocked(controller.videoId);
+      Fluttertoast.showToast(
+        msg: 'Este vídeo não permite o player do YouTube. Abrindo no player clássico.',
+      );
+      await appModel.openMedia(
+        ref: ref,
+        mediaSource: widget.source,
+        pushReplacement: true,
+        item: widget.item!.copyWith(
+          position: _positionNotifier.value.inSeconds,
+          duration: _durationNotifier.value.inSeconds,
+        ),
+      );
       return;
     }
 
@@ -958,12 +985,20 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
                   min(_playerController.value.aspectRatio,
                       MediaQuery.of(context).size.aspectRatio)
               : 1,
-          child: VlcPlayer(
-            controller: _playerController,
-            aspectRatio: _playerController.value.aspectRatio,
-            placeholder: buildLoading(),
-            virtualDisplay: false,
-          ),
+          child: _playerController is YoutubeWebPlayerController
+              ? AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: YoutubeWebPlayerView(
+                    controller:
+                        _playerController as YoutubeWebPlayerController,
+                  ),
+                )
+              : VlcPlayer(
+                  controller: _playerController,
+                  aspectRatio: _playerController.value.aspectRatio,
+                  placeholder: buildLoading(),
+                  virtualDisplay: false,
+                ),
         ),
       ),
     );
@@ -2460,6 +2495,29 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           setState(() {});
         },
       ),
+      if (widget.source is PlayerYoutubeSource)
+        JidoujishoBottomSheetOption(
+          label: appModel.isYoutubeHdPlayer
+              ? 'Player: HD (YouTube) — tap for classic (360p)'
+              : 'Player: classic (360p) — tap for HD (YouTube)',
+          icon: appModel.isYoutubeHdPlayer
+              ? Icons.hd_rounded
+              : Icons.sd_rounded,
+          active: appModel.isYoutubeHdPlayer,
+          action: () async {
+            appModel.toggleYoutubeHdPlayer();
+            await _playerController.stop();
+            await appModel.openMedia(
+              ref: ref,
+              mediaSource: widget.source,
+              pushReplacement: true,
+              item: widget.item!.copyWith(
+                position: _positionNotifier.value.inSeconds,
+                duration: _durationNotifier.value.inSeconds,
+              ),
+            );
+          },
+        ),
       JidoujishoBottomSheetOption(
         label: 'Highlight new words / words being learned',
         icon: Icons.format_color_text_rounded,

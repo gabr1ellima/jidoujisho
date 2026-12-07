@@ -29,6 +29,7 @@ export 'src/utils/player/blur_options.dart';
 export 'src/utils/player/subtitle_options.dart';
 export 'src/utils/player/youtube_quality.dart';
 export 'src/utils/player/playback_mode.dart';
+export 'src/utils/player/youtube_web_player.dart';
 
 export 'src/utils/misc/jidoujisho_color.dart';
 export 'src/utils/misc/jidoujisho_time_format.dart';

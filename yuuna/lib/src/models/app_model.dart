@@ -3501,6 +3501,17 @@ class AppModel with ChangeNotifier {
     await _preferences.put('word_highlighting', !isWordHighlightingEnabled);
   }
 
+  /// Whether YouTube videos play in YouTube's own player (HD) instead of
+  /// the classic VLC player (360p).
+  bool get isYoutubeHdPlayer {
+    return _preferences.get('youtube_hd_player', defaultValue: true);
+  }
+
+  /// Switch between the HD (YouTube) and classic (VLC) players.
+  void toggleYoutubeHdPlayer() async {
+    await _preferences.put('youtube_hd_player', !isYoutubeHdPlayer);
+  }
+
   /// Playback speed of the video player (remembered between videos).
   double get playerPlaybackSpeed {
     return (_preferences.get('player_playback_speed', defaultValue: 1.0)
