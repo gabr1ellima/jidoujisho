@@ -164,6 +164,11 @@ def sense_text(sense):
     return text or None
 
 
+NOT_EXAMPLE = re.compile(
+    r'^(Holonyms?|Meronyms?|Hypernyms?|Hyponyms?|Synonyms?|Antonyms?|'
+    r'Coordinate terms?|Troponyms?|Near-synonyms?|See also|Derived terms?)\s*:', re.I)
+
+
 def example_lines(sense, limit):
     out = []
     for ex in sense.get('examples', []) or []:
@@ -171,10 +176,142 @@ def example_lines(sense, limit):
             break
         text = (ex.get('text') or '').strip()
         tr = (ex.get('english') or ex.get('translation') or '').strip()
-        if not text or len(text) > 160 or ex.get('type') == 'quotation':
+        if (not text or len(text) > 160 or ex.get('type') == 'quotation'
+                or NOT_EXAMPLE.match(text)):
             continue
         out.append(f'   ‣ {text}' + (f' — {tr}' if tr else ''))
     return out
+
+
+SUMMARY_LINE = re.compile(r'^(Formas|Presente|Passado|Futuro|Imperativo|Gerúndio|'
+                          r'Particípios?|Comparativo|Curta|Formas curtas)\b[^:]*:')
+
+
+def load_rows(path):
+    z = zipfile.ZipFile(path)
+    out = []
+    for n in z.namelist():
+        if n.startswith('term_bank'):
+            out += json.loads(z.read(n))
+    return out
+
+
+def merge_base(rows, path, keys):
+    """Merge an older dictionary into the new rows: its inflection summaries
+    (Formas / Presente / Passado…) go on the matching new entries, and words
+    and forms that only it has are added as they are."""
+    base = load_rows(path)
+    new_terms = {r[0] for r in rows}
+    lemma_index = {}
+    for r in rows:
+        if 'forma' not in r[2].split():
+            lemma_index.setdefault((r[0], bare(r[1] or r[0]), r[2].split()[0]), r)
+            lemma_index.setdefault((r[0], None, r[2].split()[0]), r)
+    summaries = added_terms = 0
+    for b in base:
+        tags = b[2].split()
+        pos = tags[0] if tags else ''
+        if 'forma' not in tags:
+            lines = [d for d in b[5] if isinstance(d, str) and SUMMARY_LINE.match(d)]
+            target = lemma_index.get((b[0], bare(b[1] or b[0]), pos)) or \
+                lemma_index.get((b[0], None, pos))
+            if target is not None:
+                if lines and not any(SUMMARY_LINE.match(d) for d in target[5]):
+                    target[5] = target[5] + lines
+                    summaries += 1
+                if not target[1] and b[1]:
+                    target[1] = b[1]
+                continue
+        if b[0] not in new_terms:
+            rows.append(list(b))
+            added_terms += 1
+    print(f'base merge: {summaries} summaries, {added_terms} rows only in the base')
+
+
+def read_tsv_bz2(path):
+    import bz2
+    with bz2.open(path, 'rt', encoding='utf-8', errors='replace') as fh:
+        for line in fh:
+            yield line.rstrip('\n').split('\t')
+
+
+def add_tatoeba(rows, folder, lang, per_word):
+    """Add short example sentences from Tatoeba (with the English and, when
+    there is one, the Portuguese translation) to entries without examples."""
+    def path(name):
+        p = os.path.join(folder, name)
+        return p if os.path.exists(p) else None
+
+    sentences_path = path(f'{lang}_sentences.tsv.bz2')
+    if not sentences_path:
+        print('tatoeba: no sentences', file=sys.stderr)
+        return
+    translations = {}
+    for other in ('eng', 'por'):
+        links, texts = path(f'{lang}-{other}_links.tsv.bz2'), path(f'{other}_sentences.tsv.bz2')
+        if not links or not texts:
+            continue
+        pairs = {}
+        for cols in read_tsv_bz2(links):
+            if len(cols) >= 2:
+                pairs.setdefault(cols[0], cols[1])
+        wanted = set(pairs.values())
+        text = {}
+        for cols in read_tsv_bz2(texts):
+            if len(cols) >= 3 and cols[0] in wanted:
+                text[cols[0]] = cols[2]
+        translations[other] = {k: text[v] for k, v in pairs.items() if v in text}
+    eng = translations.get('eng', {})
+    por = translations.get('por', {})
+    candidates = []
+    for cols in read_tsv_bz2(sentences_path):
+        if len(cols) >= 3 and cols[0] in eng and 8 <= len(cols[2]) <= 90:
+            candidates.append((len(cols[2]), cols[0], cols[2]))
+    candidates.sort()
+    print('tatoeba candidates:', len(candidates))
+
+    # word / phrase -> lemma rows (forms point to their dictionary form)
+    lemma_rows = collections.defaultdict(list)
+    for r in rows:
+        if 'forma' not in r[2].split():
+            lemma_rows[r[0].lower()].append(r)
+    to_lemma = collections.defaultdict(set)
+    for r in rows:
+        term = r[0].lower()
+        if 'forma' in r[2].split():
+            head = r[5][0] if r[5] and isinstance(r[5][0], str) else ''
+            m = re.match(r'→ (.+?)(?:  \(|$)', head)
+            if m:
+                for alt in m.group(1).split(' / '):
+                    to_lemma[term].add(bare(alt).lower())
+        else:
+            to_lemma[term].add(term)
+    used = collections.Counter()
+    has_examples = {id(r) for rs in lemma_rows.values() for r in rs
+                    if any('‣' in d for d in r[5] if isinstance(d, str))}
+    word_rx = re.compile(r"[\w'’-]+", re.U)
+    added = 0
+    for _, sid, text in candidates:
+        tokens = [t.lower().strip("-'’") for t in word_rx.findall(bare(text))]
+        grams = set()
+        for n in (1, 2, 3):
+            for i in range(len(tokens) - n + 1):
+                grams.add(' '.join(tokens[i:i + n]))
+        line = f'‣ {text} — {eng[sid]}' + (f' / {por[sid]}' if sid in por else '')
+        for g in grams:
+            for lemma in to_lemma.get(g, ()):
+                if used[lemma] >= per_word:
+                    continue
+                for r in lemma_rows.get(lemma, [])[:1]:
+                    if id(r) in has_examples:
+                        continue
+                    if used[lemma] == 0:
+                        r[5] = r[5] + ['Exemplos (Tatoeba):\n' + line]
+                    else:
+                        r[5][-1] += '\n' + line
+                    used[lemma] += 1
+                    added += 1
+    print('tatoeba examples added:', added, 'words:', len(used))
 
 
 def main():
@@ -186,6 +323,10 @@ def main():
     ap.add_argument('--supplement')
     ap.add_argument('--pymorphy', help='ru or uk: add attested forms')
     ap.add_argument('--max-examples', type=int, default=3)
+    ap.add_argument('--base', help='older Linguify zip to merge (forms, summaries, extra words)')
+    ap.add_argument('--tatoeba-dir', help='folder with Tatoeba exports')
+    ap.add_argument('--tatoeba-lang', help='Tatoeba code of the language, e.g. rus')
+    ap.add_argument('--tatoeba-max', type=int, default=2)
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     freq = Freq(args.lang)
@@ -250,6 +391,8 @@ def main():
                     continue
                 if any(t in SKIP_FORM_TAGS for t in ft) or f.get('source') == 'linkage':
                     continue
+                if set(ft) <= {'perfective', 'imperfective'}:
+                    continue  # aspect partner (идти / пойти), not a form
                 if ' ' in form and ' ' not in word and len(form.split()) > 2:
                     continue  # analytic forms like "буду читать" are fine, longer skip
                 r['forms'][form].add(form_label(ft))
@@ -259,16 +402,21 @@ def main():
                     r['tags'].add(t)
 
             examples_left = args.max_examples
+            styles_per_sense = []
             for s in lemma_senses:
                 text = sense_text(s)
                 if not text:
                     continue
-                for t in s.get('tags') or []:
-                    if t in STYLE_TAGS:
-                        r['style'].add(STYLE_TAGS[t])
+                styles_per_sense.append({STYLE_TAGS[t] for t in (s.get('tags') or [])
+                                         if t in STYLE_TAGS})
                 exs = example_lines(s, 1 if examples_left > 0 else 0)
                 examples_left -= len(exs)
                 r['senses'].append('\n'.join([text] + exs))
+            # a register tag on the entry only when every sense has it
+            # (блин "pancake" is not slang; the glosses keep "(slang)")
+            if styles_per_sense:
+                common = set.intersection(*styles_per_sense)
+                r['style'] |= common
     print(f'read {n} lines, {len(lemmas)} lemma records, {len(form_of)} form-of words')
 
     # supplement (term, stressed, pos, gloss)
@@ -411,6 +559,13 @@ def main():
                 for k in keys(form):
                     add(k, '', tags_for(r) + ['forma'], [head] + short, score)
 
+    if args.base and os.path.exists(args.base):
+        merge_base(rows, args.base, keys)
+    if args.tatoeba_dir and args.tatoeba_lang:
+        add_tatoeba(rows, args.tatoeba_dir, args.tatoeba_lang, args.tatoeba_max)
+    for i, row in enumerate(rows):
+        row[6] = i + 1
+
     print('rows', len(rows))
     today = date.today().isoformat()
     index = {
@@ -420,7 +575,8 @@ def main():
         'sequenced': True,
         'author': 'Linguify, from English Wiktionary (wiktextract / kaikki.org)',
         'attribution': 'Wiktionary contributors (CC BY-SA 4.0, GFDL), via wiktextract/kaikki.org; '
-                       'OpenCorpora/pymorphy3 forms; wordfreq. Distributed under CC BY-SA 4.0.',
+                       'OpenRussian.org (CC BY-SA 4.0, Russian); OpenCorpora/pymorphy3 forms; '
+                       'Tatoeba example sentences (CC BY 2.0 FR); wordfreq. Distributed under CC BY-SA 4.0.',
         'description': f'{args.name} → English, with inflected forms, sense labels and example sentences. '
                        'Plain text, made for Linguify (jidoujisho).',
         'sourceLanguage': args.lang,

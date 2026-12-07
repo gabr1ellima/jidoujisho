@@ -28,14 +28,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { code: ru, language: Russian, name: 'Русский', extra: '--supplement dictionaries/tools/supplement_ru_en.tsv --pymorphy ru' }
-          - { code: uk, language: Ukrainian, name: 'Українська', extra: '--pymorphy uk' }
-          - { code: es, language: Spanish, name: 'Español', extra: '' }
-          - { code: fr, language: French, name: 'Français', extra: '' }
-          - { code: de, language: German, name: 'Deutsch', extra: '' }
-          - { code: it, language: Italian, name: 'Italiano', extra: '' }
-          - { code: vi, language: Vietnamese, name: 'Tiếng Việt', extra: '' }
-          - { code: th, language: Thai, name: 'ไทย', extra: '' }
+          - { code: ru, tatoeba: rus, language: Russian, name: 'Русский', extra: '--supplement dictionaries/tools/supplement_ru_en.tsv --pymorphy ru --base dictionaries/Russo-Ingles_jidoujisho.zip' }
+          - { code: uk, tatoeba: ukr, language: Ukrainian, name: 'Українська', extra: '--pymorphy uk' }
+          - { code: es, tatoeba: spa, language: Spanish, name: 'Español', extra: '' }
+          - { code: fr, tatoeba: fra, language: French, name: 'Français', extra: '' }
+          - { code: de, tatoeba: deu, language: German, name: 'Deutsch', extra: '' }
+          - { code: it, tatoeba: ita, language: Italian, name: 'Italiano', extra: '' }
+          - { code: vi, tatoeba: vie, language: Vietnamese, name: 'Tiếng Việt', extra: '' }
+          - { code: th, tatoeba: tha, language: Thai, name: 'ไทย', extra: '' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,10 +49,22 @@ jobs:
           curl -fL --retry 5 --retry-delay 20 -o work/data.jsonl \
             "https://kaikki.org/dictionary/${{ matrix.language }}/kaikki.org-dictionary-${{ matrix.language }}.jsonl"
           ls -lh work
+      - name: Download Tatoeba sentences
+        continue-on-error: true
+        run: |
+          mkdir -p work/tatoeba && cd work/tatoeba
+          T=https://downloads.tatoeba.org/exports/per_language
+          L=${{ matrix.tatoeba }}
+          for f in $L/${L}_sentences.tsv.bz2 eng/eng_sentences.tsv.bz2 por/por_sentences.tsv.bz2 \
+                   $L/${L}-eng_links.tsv.bz2 $L/${L}-por_links.tsv.bz2; do
+            curl -fsSL --retry 5 --retry-delay 15 -O "$T/$f" || echo "missing $f"
+          done
+          ls -lh
       - name: Build
         run: |
           python dictionaries/tools/build_wiktionary.py --input work/data.jsonl \
-            --lang ${{ matrix.code }} --name '${{ matrix.name }}' --out out ${{ matrix.extra }}
+            --lang ${{ matrix.code }} --name '${{ matrix.name }}' --out out \
+            --tatoeba-dir work/tatoeba --tatoeba-lang ${{ matrix.tatoeba }} ${{ matrix.extra }}
       - uses: actions/upload-artifact@v4
         with:
           name: dict-${{ matrix.code }}
@@ -95,7 +107,7 @@ jobs:
           ls -lh dl
           if [ -z "$(ls dl/*.zip 2>/dev/null)" ]; then echo "nothing built"; exit 1; fi
           NOTES="Dicionários completos do Linguify (idioma → inglês), gerados automaticamente em $(date -u +%Y-%m-%d).
-          Fontes: Wiktionary em inglês via wiktextract/kaikki.org (CC BY-SA 4.0) e CC-CEDICT (CC BY-SA 4.0).
+          Fontes: Wiktionary em inglês via wiktextract/kaikki.org (CC BY-SA 4.0), OpenRussian.org e OpenCorpora (russo), frases do Tatoeba (CC BY 2.0 FR) e CC-CEDICT (CC BY-SA 4.0).
           No app: Dicionários → Importar → escolha o .zip do idioma."
           if gh release view dictionaries >/dev/null 2>&1; then
             gh release edit dictionaries --notes "$NOTES"
