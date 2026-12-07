@@ -3325,6 +3325,17 @@ class AppModel with ChangeNotifier {
         !isPlayerListeningComprehensionMode);
   }
 
+  /// Whether the translation (second) subtitle line is blurred until tapped.
+  bool get isPlayerTranslationBlurred {
+    return _preferences.get('player_translation_blurred', defaultValue: true);
+  }
+
+  /// Toggle blurring of the translation subtitle line.
+  void togglePlayerTranslationBlurred() async {
+    await _preferences.put(
+        'player_translation_blurred', !isPlayerTranslationBlurred);
+  }
+
   /// Get orientation for player.
   bool get isPlayerOrientationPortrait {
     return _preferences.get('player_orientation_portrait', defaultValue: false);

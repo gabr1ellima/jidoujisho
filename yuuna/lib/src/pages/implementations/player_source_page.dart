@@ -73,6 +73,15 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   final ValueNotifier<Subtitle?> _listeningSubtitle =
       ValueNotifier<Subtitle?>(null);
   final ValueNotifier<bool> _subtitleItemNotifier = ValueNotifier<bool>(false);
+
+  /// Second subtitle track shown under the main one (e.g. the translation).
+  /// Null when switched off.
+  SubtitleItem? _secondarySubtitleItem;
+  final ValueNotifier<Subtitle?> _secondarySubtitle =
+      ValueNotifier<Subtitle?>(null);
+
+  /// Whether the blurred translation line has been tapped to reveal it.
+  final ValueNotifier<bool> _secondaryRevealed = ValueNotifier<bool>(false);
   final ValueNotifier<bool> _transcriptOpenNotifier =
       ValueNotifier<bool>(false);
   final ValueNotifier<bool> _transcriptBackgroundNotifier =
@@ -388,6 +397,16 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       _subtitleItem.controller.initial();
     }
 
+    /// If another readable subtitle track looks like a translation (app
+    /// language, English or Portuguese), show it as the second line. It is
+    /// blurred until tapped by default, and can be changed or switched off in
+    /// the player menu.
+    _secondarySubtitleItem = guessTranslationSubtitle();
+    if (_secondarySubtitleItem != null &&
+        !_secondarySubtitleItem!.controller.initialized) {
+      _secondarySubtitleItem!.controller.initial();
+    }
+
     _blurOptionsNotifier = ValueNotifier<BlurOptions>(appModel.blurOptions);
 
     /// This is so cursed.
@@ -583,6 +602,16 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
       Subtitle? newSubtitle = _subtitleItem.controller
           .durationSearch(_positionNotifier.value + subtitleDelay);
+
+      SubtitleItem? secondaryItem = _secondarySubtitleItem;
+      Subtitle? newSecondary = secondaryItem == null
+          ? null
+          : secondaryItem.controller
+              .durationSearch(_positionNotifier.value + subtitleDelay);
+      if (_secondarySubtitle.value?.data != newSecondary?.data) {
+        _secondarySubtitle.value = newSecondary;
+        _secondaryRevealed.value = false;
+      }
       String sentence = _currentSubtitle.value?.data ?? '';
       String regex = _subtitleOptionsNotifier.value.regexFilter;
       if (regex.isNotEmpty) {
@@ -756,6 +785,13 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           widget.source.clearCurrentSentence();
           refreshSubtitleWidget();
         }
+        if (_secondarySubtitleItem == null) {
+          _secondarySubtitleItem = guessTranslationSubtitle();
+          if (_secondarySubtitleItem != null &&
+              !_secondarySubtitleItem!.controller.initialized) {
+            await _secondarySubtitleItem!.controller.initial();
+          }
+        }
         _subtitleItemNotifier.value = !_subtitleItemNotifier.value;
       },
     );
@@ -775,6 +811,13 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           _currentSubtitle.value = null;
           widget.source.clearCurrentSentence();
           refreshSubtitleWidget();
+        }
+        if (_secondarySubtitleItem == null) {
+          _secondarySubtitleItem = guessTranslationSubtitle();
+          if (_secondarySubtitleItem != null &&
+              !_secondarySubtitleItem!.controller.initialized) {
+            await _secondarySubtitleItem!.controller.initial();
+          }
         }
         _subtitleItemNotifier.value = !_subtitleItemNotifier.value;
       },
@@ -1692,6 +1735,45 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         },
       ),
       JidoujishoBottomSheetOption(
+        label: 'Translation subtitle (second line)',
+        icon: Icons.translate,
+        action: () async {
+          Map<int, String> subtitleEmbeddedTracks =
+              await _playerController.getSpuTracks();
+          if (context.mounted) {
+            await showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              useRootNavigator: true,
+              builder: (_) => ValueListenableBuilder(
+                valueListenable: _subtitleItemNotifier,
+                builder: (_, __, child) {
+                  return JidoujishoBottomSheet(
+                    scrollToExtent: false,
+                    options: getSecondarySubtitleDialogOptions(
+                        subtitleEmbeddedTracks),
+                  );
+                },
+              ),
+            );
+          }
+          refreshSubtitleWidget();
+        },
+      ),
+      JidoujishoBottomSheetOption(
+        label: appModel.isPlayerTranslationBlurred
+            ? 'Translation: blurred until tapped'
+            : 'Translation: always visible',
+        icon: appModel.isPlayerTranslationBlurred
+            ? Icons.blur_on
+            : Icons.blur_off,
+        action: () async {
+          appModel.togglePlayerTranslationBlurred();
+          _secondaryRevealed.value = false;
+          refreshSubtitleWidget();
+        },
+      ),
+      JidoujishoBottomSheetOption(
         label: t.player_align_subtitle_transcript,
         icon: Icons.timer,
         action: () async {
@@ -1986,6 +2068,86 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     return options;
   }
 
+  /// Picks a subtitle track that is likely a translation of the main one.
+  SubtitleItem? guessTranslationSubtitle() {
+    if (_subtitleItems.length < 2) {
+      return null;
+    }
+    List<String> wanted = [
+      'pt',
+      appModel.appLocale.languageCode,
+      'en',
+    ];
+    const Map<String, List<String>> names = {
+      'pt': ['portuguese', 'português', 'portugues', 'por'],
+      'en': ['english', 'eng'],
+    };
+
+    bool matches(SubtitleItem item, String code) {
+      String meta = (item.metadata ?? '').toLowerCase();
+      if (meta.contains('[$code]') ||
+          meta == code ||
+          meta.startsWith('$code-') ||
+          meta.startsWith('$code ') ||
+          meta.contains('($code)')) {
+        return true;
+      }
+      return (names[code] ?? []).any(meta.contains);
+    }
+
+    for (String code in wanted) {
+      for (SubtitleItem item in _subtitleItems) {
+        if (item == _subtitleItem) {
+          continue;
+        }
+        if (matches(item, code)) {
+          return item;
+        }
+      }
+    }
+    return null;
+  }
+
+  /// This lists the subtitles that can be shown as the second (translation)
+  /// line under the main subtitle.
+  List<JidoujishoBottomSheetOption> getSecondarySubtitleDialogOptions(
+      Map<int, String> embeddedTracks) {
+    List<JidoujishoBottomSheetOption> options = [];
+    for (SubtitleItem item in _subtitleItems) {
+      options.add(
+        JidoujishoBottomSheetOption(
+          label: getSubtitleLabel(item: item, embeddedTracks: embeddedTracks),
+          icon: Icons.translate,
+          active: _secondarySubtitleItem == item,
+          action: () {
+            _secondarySubtitleItem = item;
+            if (!item.controller.initialized) {
+              item.controller.initial();
+            }
+            _secondarySubtitle.value = null;
+            _secondaryRevealed.value = false;
+            refreshSubtitleWidget();
+          },
+        ),
+      );
+    }
+
+    options.add(
+      JidoujishoBottomSheetOption(
+        label: 'Translation subtitle - None',
+        icon: Icons.subtitles_off_outlined,
+        active: _secondarySubtitleItem == null,
+        action: () {
+          _secondarySubtitleItem = null;
+          _secondarySubtitle.value = null;
+          refreshSubtitleWidget();
+        },
+      ),
+    );
+
+    return options;
+  }
+
   /// This is the bottomrightmost button in the menu.
   Widget buildOptionsButton() {
     return Material(
@@ -2188,14 +2350,18 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         _listeningSubtitle,
         _playingNotifier,
         _transcriptOpenNotifier,
+        _secondarySubtitle,
+        _secondaryRevealed,
       ],
       builder: (context, values, _) {
         Subtitle? currentSubtitle = values.elementAt(0);
         Subtitle? listeningSubtitle = values.elementAt(1);
         bool isPlaying = values.elementAt(2);
         bool transcriptOpen = values.elementAt(3);
+        Subtitle? secondarySubtitle = values.elementAt(4);
+        bool secondaryRevealed = values.elementAt(5);
 
-        if (currentSubtitle == null || transcriptOpen) {
+        if (transcriptOpen) {
           return const SizedBox.shrink();
         }
 
@@ -2204,15 +2370,89 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           return const SizedBox.shrink();
         }
 
-        String subtitleText = currentSubtitle.data;
-
         String regex = _subtitleOptionsNotifier.value.regexFilter;
-        if (regex.isNotEmpty) {
-          subtitleText = subtitleText.replaceAll(RegExp(regex), '');
+
+        Widget? primary;
+        if (currentSubtitle != null) {
+          String subtitleText = currentSubtitle.data;
+          if (regex.isNotEmpty) {
+            subtitleText = subtitleText.replaceAll(RegExp(regex), '');
+          }
+          primary = tapToSelectSubtitle(subtitleText);
         }
 
-        return tapToSelectSubtitle(subtitleText);
+        Widget? secondary;
+        if (secondarySubtitle != null &&
+            secondarySubtitle.data.trim().isNotEmpty) {
+          String secondaryText = secondarySubtitle.data;
+          if (regex.isNotEmpty) {
+            secondaryText = secondaryText.replaceAll(RegExp(regex), '');
+          }
+          secondary = buildSecondarySubtitle(
+            secondaryText.trim(),
+            revealed: secondaryRevealed || !appModel.isPlayerTranslationBlurred,
+          );
+        }
+
+        if (primary == null && secondary == null) {
+          return const SizedBox.shrink();
+        }
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (primary != null) primary,
+            if (primary != null && secondary != null) const SizedBox(height: 4),
+            if (secondary != null) secondary,
+          ],
+        );
       },
+    );
+  }
+
+  /// The translation line: smaller, not tappable for the dictionary, and
+  /// optionally blurred until tapped so it is only used when needed.
+  Widget buildSecondarySubtitle(String text, {required bool revealed}) {
+    double blurRadius =
+        _subtitleOptionsNotifier.value.subtitleBackgroundBlurRadius;
+    TextStyle style = subtitleTextStyle.copyWith(
+      fontSize: _subtitleOptionsNotifier.value.fontSize * 0.75,
+      color: Colors.white.withOpacity(0.85),
+    );
+
+    Widget label = Text(
+      text,
+      textAlign: TextAlign.center,
+      style: style,
+    );
+
+    if (!revealed) {
+      label = ImageFiltered(
+        imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+        child: label,
+      );
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        _secondaryRevealed.value = !_secondaryRevealed.value;
+      },
+      child: ClipRRect(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: blurRadius, sigmaY: blurRadius),
+          child: Container(
+            color: Colors.black.withOpacity(
+              _subtitleOptionsNotifier.value.subtitleBackgroundOpacity,
+            ),
+            padding: EdgeInsets.symmetric(
+              vertical: Spacing.of(context).spaces.extraSmall,
+              horizontal: Spacing.of(context).spaces.small,
+            ),
+            child: label,
+          ),
+        ),
+      ),
     );
   }
 

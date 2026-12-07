@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:material_floating_search_bar/material_floating_search_bar.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:yuuna/language.dart';
 import 'package:yuuna/media.dart';
 import 'package:yuuna/models.dart';
 import 'package:yuuna/pages.dart';
@@ -234,6 +235,24 @@ class PlayerNetworkStreamSource extends PlayerMediaSource {
 
     SubtitleItem? preferredItem =
         items.firstWhereOrNull((item) => preferredFilename == item.source);
+
+    /// Otherwise prefer a track in the target language (e.g. Russian), so it
+    /// becomes the main, tappable subtitle.
+    preferredItem ??= items.firstWhereOrNull((item) {
+      String meta = (item.metadata ?? '').toLowerCase();
+      Language language = appModel.targetLanguage;
+      List<String> keys = [
+        '[${language.languageCode}]',
+        language.threeLetterCode,
+        language.languageName.toLowerCase(),
+        if (language.languageCode == 'ru') 'russian',
+        if (language.languageCode == 'ja') 'japanese',
+        if (language.languageCode == 'en') 'english',
+      ];
+      return meta == language.languageCode ||
+          meta.startsWith('${language.languageCode}-') ||
+          keys.any(meta.contains);
+    });
 
     items.remove(preferredItem);
     if (preferredItem != null) {
