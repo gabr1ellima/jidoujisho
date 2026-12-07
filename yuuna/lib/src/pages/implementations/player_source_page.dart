@@ -2503,6 +2503,38 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           },
         ),
       JidoujishoBottomSheetOption(
+        label: 'Mídia do cartão: ${appModel.cardMediaModeLabel}',
+        icon: appModel.cardMediaMode == 'image'
+            ? Icons.image_rounded
+            : Icons.movie_rounded,
+        action: () async {
+          await showModalBottomSheet(
+            context: context,
+            useRootNavigator: true,
+            builder: (_) => JidoujishoBottomSheet(
+              scrollToExtent: false,
+              options: [
+                for (MapEntry<String, String> mode in const {
+                  'image': 'Print da frase',
+                  'video': 'Vídeo da frase',
+                  'both': 'Print + vídeo da frase',
+                }.entries)
+                  JidoujishoBottomSheetOption(
+                    label: mode.value,
+                    icon: mode.key == 'image'
+                        ? Icons.image_rounded
+                        : mode.key == 'video'
+                            ? Icons.movie_rounded
+                            : Icons.perm_media_rounded,
+                    active: appModel.cardMediaMode == mode.key,
+                    action: () => appModel.setCardMediaMode(mode.key),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+      JidoujishoBottomSheetOption(
         label: 'Highlight new words / words being learned',
         icon: Icons.format_color_text_rounded,
         active: appModel.isWordHighlightingEnabled,

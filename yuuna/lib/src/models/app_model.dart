@@ -2189,8 +2189,28 @@ class AppModel with ChangeNotifier {
     Map<Field, String> exportedImages = {};
     Map<Field, String> exportedAudio = {};
 
+    String mediaMode = cardMediaMode;
+    String? exportedVideo;
+    File? clip = pendingVideoClip;
+    if (mediaMode != 'image' && clip != null && clip.existsSync()) {
+      String timestamp =
+          intl.DateFormat('yyyyMMddTkkmmss').format(DateTime.now());
+      try {
+        exportedVideo = await addFileToMedia(
+          exportFile: clip,
+          preferredName: 'linguify-clip-$timestamp',
+          mimeType: 'video',
+        );
+      } catch (e) {
+        debugPrint('Video clip export failed: $e');
+      }
+    }
+
     for (MapEntry<Field, File> entry
         in creatorFieldValues.imagesToExport.entries) {
+      if (mediaMode == 'video' && exportedVideo != null) {
+        break;
+      }
       Field field = entry.key;
       File exportFile = entry.value;
 
@@ -2239,6 +2259,21 @@ class AppModel with ChangeNotifier {
       exportedAudio: exportedAudio,
     );
 
+    /// Put the sentence clip in the image field ([sound:] plays video in
+    /// AnkiDroid and Anki), alone or after the screenshot.
+    if (exportedVideo != null) {
+      List<Field?> exportFields = mapping.getExportFields();
+      int imageIndex = exportFields.indexWhere((e) => e is ImageExportField);
+      if (imageIndex != -1) {
+        String videoTag = (mapping.exportMediaTags ?? false)
+            ? '[sound:$exportedVideo]'
+            : exportedVideo;
+        String existing = mediaMode == 'both' ? fields[imageIndex] : '';
+        fields[imageIndex] =
+            existing.isEmpty ? videoTag : '$existing<br>$videoTag';
+      }
+    }
+
     List<String> tags =
         creatorFieldValues.textValues[TagsField.instance]?.split(' ') ?? [];
 
@@ -2258,6 +2293,8 @@ class AppModel with ChangeNotifier {
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
       );
+
+      pendingVideoClip = null;
 
       /// A word turned into a card is being learned (unless already known).
       String term =
@@ -2300,8 +2337,12 @@ class AppModel with ChangeNotifier {
       destinationFile = getImageExportFile(fallback: fallback);
     } else if (mimeType == 'audio') {
       destinationFile = getAudioExportFile(fallback: fallback);
+    } else if (mimeType == 'video') {
+      destinationFile = File(path.join(
+          (fallback ? alternateExportDirectory : exportDirectory).path,
+          'exportVideo.mp4'));
     } else {
-      throw Exception('Invalid mime type, must be image or audio');
+      throw Exception('Invalid mime type, must be image, audio or video');
     }
 
     if (destinationFile.existsSync()) {
@@ -3500,6 +3541,34 @@ class AppModel with ChangeNotifier {
   void toggleWordHighlighting() async {
     await _preferences.put('word_highlighting', !isWordHighlightingEnabled);
   }
+
+  /// What goes into the card's image field when mining from a video:
+  /// 'image' (screenshot), 'video' (clip of the sentence) or 'both'.
+  String get cardMediaMode {
+    return _preferences.get('card_media_mode', defaultValue: 'image');
+  }
+
+  /// Set what goes into the card's image field when mining from a video.
+  void setCardMediaMode(String mode) async {
+    await _preferences.put('card_media_mode', mode);
+  }
+
+  /// Human-readable label of [cardMediaMode].
+  String get cardMediaModeLabel {
+    switch (cardMediaMode) {
+      case 'video':
+        return 'Vídeo da frase';
+      case 'both':
+        return 'Print + vídeo da frase';
+      default:
+        return 'Print da frase';
+    }
+  }
+
+  /// Clip of the sentence cut when the card creator opened from a video,
+  /// exported instead of / with the screenshot depending on
+  /// [cardMediaMode].
+  File? pendingVideoClip;
 
   /// Whether YouTube videos play in YouTube's own player (HD) instead of
   /// the classic VLC player (360p).

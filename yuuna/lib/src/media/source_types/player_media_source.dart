@@ -164,7 +164,8 @@ abstract class PlayerMediaSource extends MediaSource {
       String inputPath = item.mediaIdentifier;
       MediaSource source = item.getMediaSource(appModel: appModel);
       if (source is PlayerYoutubeSource) {
-        inputPath = await source.getDataSource(item);
+        /// In the HD player this is the combined 360p stream.
+        inputPath = playerController.dataSource;
       }
 
       String command =
@@ -266,6 +267,30 @@ abstract class PlayerMediaSource extends MediaSource {
 
     final FlutterFFmpeg flutterFFmpeg = FlutterFFmpeg();
     await flutterFFmpeg.execute(command);
+
+    /// The sentence as a short video clip, if the user wants clips on cards.
+    appModel.pendingVideoClip = null;
+    if (appModel.cardMediaMode != 'image') {
+      String videoPath = item.mediaIdentifier;
+      if (source is PlayerYoutubeSource) {
+        videoPath = playerController.dataSource;
+      }
+      File clipFile = File('$playerPreviewPath/previewClip.mp4');
+      String audioInput = inputPath == videoPath
+          ? ''
+          : '-ss $timeStart -to $timeEnd -i "$inputPath" ';
+      String audioMap = inputPath == videoPath ? '0:a:$audioIndex?' : '1:a:0?';
+      String clipCommand = '-ss $timeStart -to $timeEnd -i "$videoPath" '
+          '$audioInput'
+          '-map 0:v:0 -map $audioMap '
+          '-vf "scale=-2:\'min(480,ih)\'" -c:v libx264 -preset veryfast '
+          '-crf 30 -pix_fmt yuv420p -c:a aac -b:a 96k -ac 2 '
+          '-movflags +faststart -y "${clipFile.path}"';
+      await flutterFFmpeg.execute(clipCommand);
+      if (clipFile.existsSync() && clipFile.lengthSync() > 0) {
+        appModel.pendingVideoClip = clipFile;
+      }
+    }
 
     return audioFile;
   }
