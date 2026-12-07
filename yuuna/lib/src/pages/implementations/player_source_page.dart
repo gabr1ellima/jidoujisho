@@ -1312,8 +1312,6 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (appModel.isPlayerStudyBarShown) buildStudyBar(),
-              if (appModel.isPlayerStudyBarShown) const SizedBox(height: 6),
               Container(
                 height: _menuHeight,
                 decoration: BoxDecoration(
@@ -1333,9 +1331,27 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
                   child: Row(
                     children: [
                       const Space.small(),
+                      if (appModel.isPlayerStudyBarShown)
+                        buildStudyButton(
+                          icon: Icons.skip_previous_rounded,
+                          tooltip: 'Previous line / start of this line',
+                          onTap: () => seekToAdjacentSubtitle(forward: false),
+                        ),
                       buildPlayButton(),
-                      buildDurationAndPosition(),
+                      if (appModel.isPlayerStudyBarShown)
+                        buildStudyButton(
+                          icon: Icons.skip_next_rounded,
+                          tooltip: 'Next line',
+                          onTap: () => seekToAdjacentSubtitle(forward: true),
+                        ),
+                      /// In portrait there is no room for the time as well.
+                      if (!appModel.isPlayerStudyBarShown ||
+                          MediaQuery.of(context).orientation ==
+                              Orientation.landscape)
+                        buildDurationAndPosition(),
                       buildSlider(),
+                      if (appModel.isPlayerStudyBarShown) buildLoopButton(),
+                      if (appModel.isPlayerStudyBarShown) buildSpeedButton(),
                       buildSourceButton(),
                       buildAudioSubtitlesButton(),
                       buildOptionsButton(),
@@ -1351,114 +1367,82 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     );
   }
 
-  /// Study controls: previous line, repeat line, loop line, next line and
-  /// playback speed, in one pill above the player bar.
-  Widget buildStudyBar() {
-    return MultiValueListenableBuilder(
-      valueListenables: [
-        _shadowingSubtitle,
-        _speedNotifier,
-      ],
-      builder: (context, values, _) {
-        Subtitle? looping = values.elementAt(0);
-        double speed = values.elementAt(1);
-
-        Widget button({
-          required IconData icon,
-          required String tooltip,
-          required VoidCallback onTap,
-          bool active = false,
-        }) {
-          return Tooltip(
-            message: tooltip,
-            child: InkWell(
+  /// A compact study control in the player bar.
+  Widget buildStudyButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+    bool active = false,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: Tooltip(
+        message: tooltip,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(LinguifyColors.radiusSmall),
+          onTap: () {
+            cancelHideTimer();
+            onTap();
+            restartHideTimer();
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            decoration: BoxDecoration(
+              color: active ? LinguifyColors.gold : Colors.transparent,
               borderRadius: BorderRadius.circular(LinguifyColors.radiusSmall),
-              onTap: () {
-                cancelHideTimer();
-                onTap();
-                restartHideTimer();
-              },
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: active ? LinguifyColors.gold : Colors.transparent,
-                  borderRadius:
-                      BorderRadius.circular(LinguifyColors.radiusSmall),
-                ),
-                child: Icon(
-                  icon,
-                  size: 22,
+            ),
+            child: Icon(icon, size: 24, color: LinguifyColors.navy),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Loops the current line (shadowing); gold while active.
+  Widget buildLoopButton() {
+    return ValueListenableBuilder<Subtitle?>(
+      valueListenable: _shadowingSubtitle,
+      builder: (context, looping, _) => buildStudyButton(
+        icon: Icons.repeat_one_rounded,
+        tooltip: 'Loop this line',
+        active: looping != null,
+        onTap: setShadowingSubtitle,
+      ),
+    );
+  }
+
+  /// Shows the playback speed; tap to change it.
+  Widget buildSpeedButton() {
+    return ValueListenableBuilder<double>(
+      valueListenable: _speedNotifier,
+      builder: (context, speed, _) => Material(
+        color: Colors.transparent,
+        child: Tooltip(
+          message: 'Playback speed',
+          child: InkWell(
+            borderRadius: BorderRadius.circular(LinguifyColors.radiusSmall),
+            onTap: () {
+              cancelHideTimer();
+              showSpeedSheet();
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              decoration: BoxDecoration(
+                color: speed != 1.0 ? LinguifyColors.gold : Colors.transparent,
+                borderRadius:
+                    BorderRadius.circular(LinguifyColors.radiusSmall),
+              ),
+              child: Text(
+                '${speed.toStringAsFixed(speed == speed.roundToDouble() ? 1 : 2)}×',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
                   color: LinguifyColors.navy,
                 ),
               ),
             ),
-          );
-        }
-
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-          decoration: BoxDecoration(
-            color: theme.cardColor.withOpacity(0.92),
-            borderRadius: BorderRadius.circular(LinguifyColors.radiusMedium),
           ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              button(
-                icon: Icons.skip_previous_rounded,
-                tooltip: 'Previous line',
-                onTap: () => seekToAdjacentSubtitle(forward: false),
-              ),
-              button(
-                icon: Icons.replay_rounded,
-                tooltip: 'Repeat line',
-                onTap: repeatCurrentSubtitle,
-              ),
-              button(
-                icon: Icons.repeat_one_rounded,
-                tooltip: 'Loop line',
-                active: looping != null,
-                onTap: setShadowingSubtitle,
-              ),
-              button(
-                icon: Icons.skip_next_rounded,
-                tooltip: 'Next line',
-                onTap: () => seekToAdjacentSubtitle(forward: true),
-              ),
-              Tooltip(
-                message: 'Playback speed',
-                child: InkWell(
-                  borderRadius:
-                      BorderRadius.circular(LinguifyColors.radiusSmall),
-                  onTap: () {
-                    cancelHideTimer();
-                    showSpeedSheet();
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: speed != 1.0
-                          ? LinguifyColors.gold
-                          : Colors.transparent,
-                      borderRadius:
-                          BorderRadius.circular(LinguifyColors.radiusSmall),
-                    ),
-                    child: Text(
-                      '${speed.toStringAsFixed(speed == speed.roundToDouble() ? 1 : 2)}×',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        color: LinguifyColors.navy,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -2485,7 +2469,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   List<JidoujishoBottomSheetOption> getOptions() {
     List<JidoujishoBottomSheetOption> options = [
       JidoujishoBottomSheetOption(
-        label: 'Study controls (previous / repeat / loop / next / speed)',
+        label: 'Study controls in the player bar (previous / next / loop / speed)',
         icon: Icons.school_rounded,
         active: appModel.isPlayerStudyBarShown,
         action: () async {
@@ -2876,10 +2860,11 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
     List<TextStyle?> styles = List<TextStyle?>.filled(runes.length, null);
     final RegExp letter = RegExp(r'[A-Za-zА-Яа-яЁё\u0300\u0301\-]');
 
-    const TextStyle newWord = TextStyle(
+    TextStyle newWord = TextStyle(
       decoration: TextDecoration.underline,
-      decorationColor: LinguifyColors.gold,
-      decorationThickness: 2,
+      decorationStyle: TextDecorationStyle.dotted,
+      decorationColor: LinguifyColors.gold.withOpacity(0.85),
+      decorationThickness: 1.5,
     );
     TextStyle learningWord = TextStyle(
       backgroundColor: LinguifyColors.gold.withOpacity(0.35),
