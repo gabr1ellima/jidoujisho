@@ -216,6 +216,11 @@ def merge_base(rows, path, keys):
             target = lemma_index.get((b[0], bare(b[1] or b[0]), pos)) or \
                 lemma_index.get((b[0], None, pos))
             if target is not None:
+                # gender / aspect / animacy the new data lacks (блин → masc)
+                target_tags = target[2].split()
+                extra = [t for t in tags[1:] if t not in target_tags and t != 'forma']
+                if extra:
+                    target[2] = ' '.join(target_tags[:1] + extra + target_tags[1:])
                 if lines and not any(SUMMARY_LINE.match(d) for d in target[5]):
                     target[5] = target[5] + lines
                     summaries += 1
