@@ -298,7 +298,15 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         ],
       );
     } catch (e) {
-      if (e is VideoUnavailableException || e is VideoUnplayableException) {
+      /// Any failure used to leave a black screen with a dead play button.
+      /// Show what went wrong instead, so it can be reported.
+      bool knownUnavailable =
+          e is VideoUnavailableException || e is VideoUnplayableException;
+      String errorText = e.toString();
+      if (errorText.length > 1200) {
+        errorText = '${errorText.substring(0, 1200)}…';
+      }
+      {
         if (mounted) {
           showDialog(
             barrierDismissible: false,
@@ -308,9 +316,12 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
                 title: Text(
                   t.video_unavailable,
                 ),
-                content: Text(
-                  t.video_unavailable_content,
-                  textAlign: TextAlign.justify,
+                content: SingleChildScrollView(
+                  child: SelectableText(
+                    knownUnavailable
+                        ? '${t.video_unavailable_content}\n\n$errorText'
+                        : errorText,
+                  ),
                 ),
                 actions: [
                   TextButton(
@@ -336,6 +347,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
               );
             },
           );
+          return;
         } else {
           rethrow;
         }

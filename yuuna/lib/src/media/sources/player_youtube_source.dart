@@ -90,6 +90,9 @@ class PlayerYoutubeSource extends PlayerMediaSource {
   final Map<String, Video> _videoCache = <String, Video>{};
   final Map<String, StreamManifest> _streamManifestCache =
       <String, StreamManifest>{};
+
+  /// User agent that each video's stream URLs were checked with.
+  final Map<String, String> _userAgentCache = {};
   final Map<String, Map<int, VideoSearchList>> _searchListCache =
       <String, Map<int, VideoSearchList>>{};
   final Map<String, ClosedCaptionManifest> _closedCaptionManifestCache =
@@ -333,6 +336,9 @@ class PlayerYoutubeSource extends PlayerMediaSource {
       );
       VideoManifest videoManifest = await compute(computeManifests, params);
       _streamManifestCache[videoId] = videoManifest.streamManifest;
+      if (videoManifest.userAgent != null) {
+        _userAgentCache[videoId] = videoManifest.userAgent!;
+      }
       _closedCaptionManifestCache[videoId] ??=
           videoManifest.closedCaptionManifest;
 
@@ -367,9 +373,12 @@ class PlayerYoutubeSource extends PlayerMediaSource {
       VlcVideoOptions.dropLateFrames(false),
       VlcVideoOptions.skipFrames(false),
     ];
+    String? userAgent =
+        _userAgentCache[VideoId(item.mediaIdentifier).value];
     List<String> advancedParams = [
       '--start-time=$startTime',
       VlcAdvancedOptions.networkCaching(20000),
+      if (userAgent != null) '--http-user-agent=$userAgent',
     ];
     List<String> soutParams = [
       '--start-time=$startTime',
@@ -932,7 +941,11 @@ class VideoManifest {
     required this.streamManifest,
     required this.closedCaptionManifest,
     required this.subtitlesByLanguageCache,
+    this.userAgent,
   });
+
+  /// User agent the stream URLs were checked with, passed on to the player.
+  final String? userAgent;
 
   /// Contains streaming URL information.
   final StreamManifest streamManifest;
@@ -1052,10 +1065,12 @@ Future<VideoManifest> computeManifests(ComputeManifestParams params) async {
   }
 
   final results = await Future.wait([
-    yt.videos.streamsClient.getManifest(params.videoId),
+    getPlayableStreamManifest(yt, params.videoId),
     captionsFuture(),
   ]);
-  StreamManifest streamManifest = results.elementAt(0) as StreamManifest;
+  PlayableStreamManifest playable =
+      results.elementAt(0) as PlayableStreamManifest;
+  StreamManifest streamManifest = playable.manifest;
   ClosedCaptionManifest closedCaptionManifest =
       results.elementAt(1) as ClosedCaptionManifest;
 
@@ -1126,5 +1141,96 @@ Future<VideoManifest> computeManifests(ComputeManifestParams params) async {
     streamManifest: streamManifest,
     closedCaptionManifest: closedCaptionManifest,
     subtitlesByLanguageCache: subtitlesByLanguageCache,
+    userAgent: playable.userAgent,
   );
+}
+
+/// A stream manifest together with the user agent its URLs work with.
+class PlayableStreamManifest {
+  /// Initialise this object.
+  const PlayableStreamManifest(this.manifest, this.userAgent);
+
+  /// The streams.
+  final StreamManifest manifest;
+
+  /// User agent to send when playing the streams.
+  final String userAgent;
+}
+
+/// Desktop browser user agent, used for clients that do not declare one.
+const String _browserUserAgent =
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.18 Safari/537.36';
+
+/// YouTube keeps changing which of its own app clients give streams that can
+/// be played without extra tokens. Try several, and keep the first one whose
+/// video URL actually answers, instead of handing the player a URL that
+/// YouTube refuses (which shows as a black screen).
+Future<PlayableStreamManifest> getPlayableStreamManifest(
+    YoutubeExplode yt, String videoId) async {
+  List<YoutubeApiClient> clients = [
+    YoutubeApiClient.androidSdkless,
+    YoutubeApiClient.androidVr,
+    YoutubeApiClient.ios,
+    YoutubeApiClient.android,
+    YoutubeApiClient.mweb,
+  ];
+
+  PlayableStreamManifest? fallback;
+  List<String> errors = [];
+
+  for (YoutubeApiClient client in clients) {
+    String clientName =
+        '${client.payload['context']?['client']?['clientName'] ?? '?'}';
+    try {
+      StreamManifest manifest =
+          await yt.videos.streamsClient.getManifest(videoId, ytClients: [
+        client,
+      ]);
+
+      String userAgent =
+          (client.payload['context']?['client']?['userAgent'] as String?) ??
+              _browserUserAgent;
+
+      StreamInfo? probe = [
+        ...manifest.muxed.where((e) => e.videoCodec.contains('avc1')),
+        ...manifest.videoOnly.where((e) => e.videoCodec.contains('avc1')),
+      ].firstOrNull;
+      if (probe == null) {
+        errors.add('$clientName: no playable video streams');
+        continue;
+      }
+
+      PlayableStreamManifest candidate =
+          PlayableStreamManifest(manifest, userAgent);
+      fallback ??= candidate;
+
+      if (await isStreamUrlReachable(probe.url, userAgent: userAgent)) {
+        debugPrint('YouTube streams from client $clientName');
+        return candidate;
+      }
+      errors.add('$clientName: stream URL refused');
+    } catch (e) {
+      errors.add('$clientName: $e');
+    }
+  }
+
+  if (fallback != null) {
+    debugPrint('No checked YouTube client worked: ${errors.join(' | ')}');
+    return fallback;
+  }
+
+  throw Exception('YouTube: ${errors.join('\n')}');
+}
+
+/// Asks for the first bytes of a stream to see if YouTube serves it.
+Future<bool> isStreamUrlReachable(Uri url, {required String userAgent}) async {
+  try {
+    http.Response response = await http.get(url, headers: {
+      'User-Agent': userAgent,
+      'Range': 'bytes=0-1023',
+    }).timeout(const Duration(seconds: 10));
+    return response.statusCode == 200 || response.statusCode == 206;
+  } catch (e) {
+    return false;
+  }
 }
