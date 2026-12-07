@@ -88,6 +88,8 @@ class ReaderTtuSource extends ReaderMediaSource {
       return 52059;
     } else if (language is EnglishLanguage) {
       return 52060;
+    } else if (language is RussianLanguage) {
+      return 52061;
     }
 
     throw UnimplementedError();

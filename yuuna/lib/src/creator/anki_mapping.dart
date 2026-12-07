@@ -177,6 +177,56 @@ class AnkiMapping {
       ClozeAfterField.key: {0: ClearFieldEnhancement.key},
       ClozeInsideField.key: {0: ClearFieldEnhancement.key},
     },
+    'ru-RU': {
+      SentenceField.key: {
+        0: ClearFieldEnhancement.key,
+        1: TextSegmentationEnhancement.key
+      },
+      TermField.key: {
+        0: ClearFieldEnhancement.key,
+        1: SearchDictionaryEnhancement.key,
+        2: TatoebaExampleSentencesEnhancement.key,
+        3: OpenStashEnhancement.key,
+      },
+      ReadingField.key: {0: ClearFieldEnhancement.key},
+      MeaningField.key: {
+        0: ClearFieldEnhancement.key,
+        1: TextSegmentationEnhancement.key,
+      },
+      NotesField.key: {0: ClearFieldEnhancement.key},
+      ImageField.key: {
+        -1: BingImagesSearchEnhancement.key,
+        0: ClearFieldEnhancement.key,
+        1: BingImagesSearchEnhancement.key,
+        2: CameraEnhancement.key,
+        3: PickImageEnhancement.key,
+        4: CropImageEnhancement.key,
+      },
+      AudioField.key: {
+        -1: ForvoAudioEnhancement.key,
+        0: ClearFieldEnhancement.key,
+        1: ForvoAudioEnhancement.key,
+        2: PickAudioEnhancement.key,
+        3: AudioRecorderEnhancement.key,
+      },
+      AudioSentenceField.key: {
+        0: ClearFieldEnhancement.key,
+      },
+      TagsField.key: {
+        0: ClearFieldEnhancement.key,
+        1: SaveTagsEnhancement.key,
+      },
+      ContextField.key: {0: ClearFieldEnhancement.key},
+      PitchAccentField.key: {0: ClearFieldEnhancement.key},
+      FuriganaField.key: {0: ClearFieldEnhancement.key},
+      FrequencyField.key: {0: ClearFieldEnhancement.key},
+      CollapsedMeaningField.key: {0: ClearFieldEnhancement.key},
+      ExpandedMeaningField.key: {0: ClearFieldEnhancement.key},
+      HiddenMeaningField.key: {0: ClearFieldEnhancement.key},
+      ClozeBeforeField.key: {0: ClearFieldEnhancement.key},
+      ClozeAfterField.key: {0: ClearFieldEnhancement.key},
+      ClozeInsideField.key: {0: ClearFieldEnhancement.key},
+    },
   };
 
   /// Default fields to show upon opening the Card Creator.
@@ -220,7 +270,15 @@ class AnkiMapping {
       3: CopyToClipboardAction.key,
       4: ShareAction.key,
       5: PlayAudioAction.key,
-    }
+    },
+    'ru-RU': {
+      0: CardCreatorAction.key,
+      1: InstantExportAction.key,
+      2: AddToStashAction.key,
+      3: CopyToClipboardAction.key,
+      4: ShareAction.key,
+      5: PlayAudioAction.key,
+    },
   };
 
   /// The default mapping name which cannot be deleted or reused.

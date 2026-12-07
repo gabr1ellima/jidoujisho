@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Fixed signing key for the fork builds (see app/build.gradle)
+!app/ci-signing.jks

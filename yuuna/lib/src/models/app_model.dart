@@ -709,6 +709,7 @@ class AppModel with ChangeNotifier {
       [
         JapaneseLanguage.instance,
         EnglishLanguage.instance,
+        RussianLanguage.instance,
       ],
     );
 

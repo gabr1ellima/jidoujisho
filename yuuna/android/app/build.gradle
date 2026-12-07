@@ -43,17 +43,29 @@ android {
     }
 
     defaultConfig {
-        applicationId "app.arianneorpilla.yuuna"
+        // Different id from the original app, so both can be installed side by side.
+        applicationId "app.gabr1ellima.jidoujisho"
         minSdkVersion 24
         targetSdkVersion 32
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
     }
 
+    // A fixed key (kept in the repo) so every APK built by GitHub Actions has
+    // the same signature and installs as an update over the previous one.
+    signingConfigs {
+        fork {
+            storeFile file('ci-signing.jks')
+            storePassword 'jidoujisho-fork'
+            keyAlias 'fork'
+            keyPassword 'jidoujisho-fork'
+        }
+    }
+
     buildTypes {
       release {
          minifyEnabled true
-         signingConfig signingConfigs.debug
+         signingConfig signingConfigs.fork
       }
 
       debug {
