@@ -207,6 +207,50 @@ def load_wiktionary(path):
     return out
 
 
+def inflect_phrase(morph, words):
+    """Forms of a multi-word expression, inflecting only what clearly inflects:
+    a leading verb (иметь в виду -> имею в виду), or a leading
+    adjective + noun pair in agreement (северное сияние -> северного сияния).
+    Everything else in the phrase stays as written."""
+    out = set()
+    first = words[0].lower()
+    rest = ' '.join(words[1:])
+    parses = morph.parse(first)
+    p1 = next((p for p in parses if p.normal_form == first and p.tag.POS == 'INFN'), None)
+    if p1 is None:
+        p1 = next((p for p in parses if p.tag.POS == 'ADJF' and 'nomn' in p.tag), None)
+    if p1 is None:
+        return out
+    if p1.tag.POS == 'INFN':
+        for f in p1.lexeme:
+            if f.tag.POS in ('VERB', 'INFN', 'GRND'):
+                out.add(f.word + ' ' + rest)
+        return out
+    if p1.tag.POS == 'ADJF' and len(words) >= 2:
+        second = words[1].lower()
+        p2 = next((p for p in morph.parse(second)
+                   if p.tag.POS == 'NOUN' and 'nomn' in p.tag), None)
+        if p2 is None:
+            return out
+        tail = ' '.join(words[2:])
+        for nf in p2.lexeme:
+            case, number = nf.tag.case, nf.tag.number
+            if not case or not number or case in ('gen2', 'loc2', 'voct', 'acc2'):
+                continue
+            want = {case, number}
+            if number == 'sing' and p2.tag.gender:
+                want.add(p2.tag.gender)
+            if case == 'accs' and 'anim' in p2.tag:
+                want.add('anim')
+            af = p1.inflect(want)
+            if af is None:
+                continue
+            phrase = af.word + ' ' + nf.word + ((' ' + tail) if tail else '')
+            out.add(phrase)
+        return out
+    return out
+
+
 def main():
     or_path, wikt_path, out_dir = sys.argv[1:4]
     os.makedirs(out_dir, exist_ok=True)
@@ -285,6 +329,19 @@ def main():
                 added_pm += 1
             break
     print('pymorphy forms added:', added_pm)
+
+    # inflected forms of multi-word expressions (имею в виду, северного сияния)
+    added_mw = 0
+    for r in lemmas.values():
+        b = r['bare']
+        words = b.split(' ')
+        if len(words) < 2 or len(words) > 4 or r['forms']:
+            continue
+        for phrase in inflect_phrase(morph, words):
+            if phrase != b and phrase not in r['forms']:
+                r['forms'][phrase].add('forma da expressão')
+                added_mw += 1
+    print('multi-word forms added:', added_mw)
 
     # ---------------------------------------------------------------- rows
     rows = []
