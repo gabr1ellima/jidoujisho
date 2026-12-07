@@ -63,8 +63,10 @@ class AnkiMapping {
       creatorCollapsedFieldKeys: defaultCreatorCollapsedFieldKeys,
       order: order,
       tags: [standardModelName],
-      enhancements: defaultEnhancementsByLanguage[language.languageCountryCode],
-      actions: defaultActionsByLanguage[language.languageCountryCode],
+      enhancements: defaultEnhancementsByLanguage[language.languageCountryCode] ??
+          defaultEnhancementsByLanguage['ru-RU'],
+      actions: defaultActionsByLanguage[language.languageCountryCode] ??
+          defaultActionsByLanguage['ru-RU'],
       exportMediaTags: true,
       useBrTags: true,
       prependDictionaryNames: true,

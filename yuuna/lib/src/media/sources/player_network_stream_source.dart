@@ -245,9 +245,7 @@ class PlayerNetworkStreamSource extends PlayerMediaSource {
         '[${language.languageCode}]',
         language.threeLetterCode,
         language.languageName.toLowerCase(),
-        if (language.languageCode == 'ru') 'russian',
-        if (language.languageCode == 'ja') 'japanese',
-        if (language.languageCode == 'en') 'english',
+        LinguifyLanguages.englishNameOf(language).toLowerCase(),
       ];
       return meta == language.languageCode ||
           meta.startsWith('${language.languageCode}-') ||

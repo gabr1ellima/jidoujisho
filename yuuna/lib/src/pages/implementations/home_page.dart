@@ -3,6 +3,7 @@ import 'package:change_notifier_builder/change_notifier_builder.dart';
 import 'package:flutter/material.dart';
 import 'package:spaces/spaces.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:yuuna/language.dart';
 import 'package:yuuna/media.dart';
 import 'package:yuuna/pages.dart';
 import 'package:yuuna/utils.dart';
@@ -196,10 +197,45 @@ class _HomePageState extends BasePageState<HomePage>
 
   List<Widget> buildActions() {
     return [
+      buildLanguageButton(),
       buildMyWordsButton(),
       buildCreatorButton(),
       buildShowMenuButton(),
     ];
+  }
+
+  /// Round flag of the language being studied; opens the language picker.
+  Widget buildLanguageButton() {
+    return Tooltip(
+      message: t.options_language,
+      child: InkResponse(
+        radius: 22,
+        onTap: () async {
+          await appModel.showLanguageMenu();
+          setState(() {});
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Container(
+            padding: const EdgeInsets.all(2),
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              color: LinguifyColors.gold,
+            ),
+            child: ClipOval(
+              child: Image.asset(
+                LinguifyLanguages.flagOf(appModel.targetLanguage),
+                width: 26,
+                height: 26,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    const Icon(Icons.translate_rounded, size: 22),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   /// Opens "Minhas palavras" (known / learning / ignored words).

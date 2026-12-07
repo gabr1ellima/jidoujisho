@@ -200,8 +200,9 @@ class ForvoAudioEnhancement extends AudioEnhancement {
           className = 'pronunciations-list-ja';
         } else if (appModel.targetLanguage is EnglishLanguage) {
           className = 'pronunciations-list-en_usa';
-        } else if (appModel.targetLanguage is RussianLanguage) {
-          className = 'pronunciations-list-ru';
+        } else {
+          className =
+              'pronunciations-list-${appModel.targetLanguage.languageCode}';
         }
 
         List<dom.Element> liElements = document

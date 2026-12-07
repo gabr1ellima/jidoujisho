@@ -99,8 +99,10 @@ class WordStatusStore {
   WordStatusStore._(this._box);
 
   /// Opens the store.
-  static Future<WordStatusStore> open() async {
-    Box box = await Hive.openBox('word_status');
+  /// Each language has its own list; Russian keeps the original box name.
+  static Future<WordStatusStore> open({String languageCode = 'ru'}) async {
+    Box box = await Hive.openBox(
+        languageCode == 'ru' ? 'word_status' : 'word_status_$languageCode');
     return WordStatusStore._(box);
   }
 

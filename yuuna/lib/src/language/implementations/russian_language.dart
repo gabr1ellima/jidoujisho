@@ -83,16 +83,23 @@ class RussianLanguage extends Language {
   }
 }
 
-/// Characters that may surround a word but are not part of it.
+/// Characters that may surround a word but are not part of it (any script).
 final RegExp _russianEdgePunctuation = RegExp(
-    r'^[^0-9A-Za-zА-Яа-яЁё́]+|[^0-9A-Za-zА-Яа-яЁё́]+$');
+    r'^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$',
+    unicode: true);
+
+/// Stress marks written over Cyrillic letters (only there: in other scripts
+/// combining accents are part of the letter).
+final RegExp _cyrillicStress =
+    RegExp(r'(?<=[\u0400-\u04FF])[\u0300\u0301]', unicode: true);
 
 /// Clean one word of a search: lowercase, drop stress marks and punctuation.
+/// Used by every space-delimited language.
 String normaliseRussianWord(String word) {
   return word
       .toLowerCase()
-      .replaceAll('́', '')
-      .replaceAll('̀', '')
+      .replaceAll('’', "'")
+      .replaceAll(_cyrillicStress, '')
       .replaceAll(_russianEdgePunctuation, '');
 }
 
@@ -145,6 +152,7 @@ Future<int?> prepareSearchResultsRussianLanguage(
     Set<String> keys = {
       term,
       term.replaceAll('ё', 'е'),
+      if (term.contains("'")) term.replaceAll("'", '’'),
     };
     List<DictionaryHeading> results = database.dictionaryHeadings
         .where()
@@ -169,10 +177,27 @@ Future<int?> prepareSearchResultsRussianLanguage(
     }
   }
 
+  /// French / Italian elision (l'homme, dell'anno): look up the word after
+  /// the apostrophe, then the article before it.
+  String first = words.first;
+  int apostrophe = first.indexOf("'");
+  if (uniqueHeadingsById.isEmpty &&
+      apostrophe > 0 &&
+      apostrophe < first.length - 1) {
+    List<DictionaryHeading> after = exact(first.substring(apostrophe + 1));
+    if (after.isNotEmpty) {
+      bestLength = first.length;
+      uniqueHeadingsById.addEntries(after.map((e) => MapEntry(e.id, e)));
+    }
+    if (limit() > 0) {
+      List<DictionaryHeading> before = exact(first.substring(0, apostrophe + 1));
+      uniqueHeadingsById.addEntries(before.map((e) => MapEntry(e.id, e)));
+    }
+  }
+
   /// Nothing found for the word itself: it may be a form missing from the
   /// dictionary, so try shorter prefixes of the first word (at least 3
   /// letters), longest first. These come after any exact result.
-  String first = words.first;
   if (uniqueHeadingsById.isEmpty) {
     for (int length = first.length - 1; length >= 3 && limit() > 0; length--) {
       List<DictionaryHeading> results = exact(first.substring(0, length));

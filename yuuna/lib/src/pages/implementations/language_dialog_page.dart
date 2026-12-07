@@ -40,6 +40,96 @@ class _LanguageDialogPageState extends BasePageState<LanguageDialogPage> {
     );
   }
 
+  Widget buildLanguageGrid() {
+    List<Language> languages = appModel.languages.values.toList();
+    Language selected = appModel.targetLanguage;
+    return Wrap(
+      spacing: 8,
+      runSpacing: 12,
+      children: [
+        for (Language language in languages)
+          SizedBox(
+            width: 84,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(LinguifyColors.radiusMedium),
+              onTap: () async {
+                await appModel.setTargetLanguage(language);
+                appModel.clearDictionaryResultsCache();
+                appModel.populateDefaultMapping(language);
+                setState(() {});
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          width: 3,
+                          color: language == selected
+                              ? LinguifyColors.gold
+                              : Colors.transparent,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: LinguifyColors.navy.withOpacity(0.12),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: ClipOval(
+                        child: Image.asset(
+                          LinguifyLanguages.flagOf(language),
+                          width: 52,
+                          height: 52,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => CircleAvatar(
+                            radius: 26,
+                            backgroundColor: LinguifyColors.navy,
+                            child: Text(
+                              language.languageCode.toUpperCase(),
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      language.languageName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: language == selected
+                            ? FontWeight.bold
+                            : FontWeight.w500,
+                        color: LinguifyColors.ink,
+                      ),
+                    ),
+                    Text(
+                      LinguifyLanguages.portugueseNameOf(language),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: LinguifyColors.inkMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   List<Widget> get actions => [
         buildCloseButton(),
       ];
@@ -85,16 +175,8 @@ class _LanguageDialogPageState extends BasePageState<LanguageDialogPage> {
                   ),
                 ),
               ),
-              JidoujishoDropdown<Language>(
-                options: appModel.languages.values.toList(),
-                initialOption: appModel.targetLanguage,
-                generateLabel: (language) => language.languageName,
-                onChanged: (language) {
-                  appModel.setTargetLanguage(language!);
-                  appModel.clearDictionaryResultsCache();
-                  setState(() {});
-                },
-              ),
+              const Space.small(),
+              buildLanguageGrid(),
               const Space.small(),
               Padding(
                 padding: Spacing.of(context).insets.onlyLeft.small,

@@ -923,19 +923,13 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       return buildLoading();
     }
 
-    Widget buildBuffering() {
-      return ValueListenableBuilder<bool>(
-        valueListenable: _bufferingNotifier,
-        builder: (context, isBuffering, _) {
-          if (isBuffering) {
-            return buildLoading();
-          } else {
-            return const SizedBox.shrink();
-          }
-        },
-      );
+    if (isPortrait) {
+      return buildPortraitBody();
     }
 
+    /// The dictionary is docked to the top with a limited height and the
+    /// subtitles are drawn above it, so another word can be tapped while the
+    /// dictionary is open (as in Manatan).
     return Stack(
       alignment: Alignment.center,
       children: [
@@ -943,32 +937,400 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         buildGestureArea(),
         buildBlurWidget(),
         buildBuffering(),
-        buildMenuArea(),
-        if (MediaQuery.of(context).orientation == Orientation.landscape)
-          Center(
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: buildSubtitleArea(),
-            ),
-          )
-        else
-          buildSubtitleArea(),
-        buildCentralPlayPause(),
+        buildLandscapeOverlay(),
         Padding(
-          padding: MediaQuery.of(context).orientation == Orientation.landscape
-              ? Spacing.of(context).insets.horizontal.extraBig * 5
-              : EdgeInsets.zero,
-          child: MediaQuery.of(context).orientation == Orientation.landscape
-              ? buildDictionary()
-              : Padding(
-                  padding: Spacing.of(context).insets.onlyTop.big,
-                  child: buildDictionary(),
-                ),
+          padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.of(context).size.width * 0.12),
+          child: buildDictionary(),
+        ),
+        Center(
+          child: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: buildSubtitleArea(),
+          ),
         ),
         buildTranscriptCover(),
       ],
     );
   }
+
+  /// Landscape controls in the style of Manatan: no box, a light shade
+  /// over the video, the buttons along the top, previous line / play /
+  /// next line in the middle, and a thin seek bar with the time at the
+  /// bottom. Shown on tap and hidden while playing.
+  Widget buildLandscapeOverlay() {
+    return ValueListenableBuilder<bool>(
+      valueListenable: _isMenuHidden,
+      builder: (context, hidden, _) {
+        return IgnorePointer(
+          ignoring: hidden,
+          child: AnimatedOpacity(
+            opacity: hidden ? 0.0 : 1.0,
+            duration: const Duration(milliseconds: 200),
+            child: Theme(
+              data: theme.copyWith(
+                iconTheme: const IconThemeData(color: Colors.white),
+              ),
+              child: Stack(
+                children: [
+                  const IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Color(0x99000000),
+                            Color(0x00000000),
+                            Color(0x00000000),
+                            Color(0xAA000000),
+                          ],
+                          stops: [0, 0.28, 0.62, 1],
+                        ),
+                      ),
+                      child: SizedBox.expand(),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                      child: Row(
+                        children: [
+                          JidoujishoIconButton(
+                            size: 24,
+                            icon: Icons.arrow_back_rounded,
+                            tooltip: t.back,
+                            onTap: () async {
+                              if (await onWillPop()) {
+                                if (mounted) {
+                                  Navigator.of(context).pop();
+                                }
+                              }
+                            },
+                          ),
+                          const Spacer(),
+                          buildLoopButton(),
+                          buildSpeedButton(),
+                          buildSourceButton(),
+                          buildAudioSubtitlesButton(),
+                          buildOptionsButton(),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        buildOverlayRoundButton(
+                          icon: Icons.replay_rounded,
+                          tooltip: 'Previous line / start of this line',
+                          onTap: () => seekToAdjacentSubtitle(forward: false),
+                        ),
+                        const SizedBox(width: 28),
+                        MultiValueListenableBuilder(
+                          valueListenables: [_playingNotifier, _endedNotifier],
+                          builder: (context, values, _) {
+                            bool playing = values.elementAt(0);
+                            bool ended = values.elementAt(1);
+                            return buildOverlayRoundButton(
+                              icon: ended
+                                  ? Icons.replay_rounded
+                                  : playing
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                              tooltip: playing ? t.pause : t.play,
+                              size: 44,
+                              onTap: playPause,
+                            );
+                          },
+                        ),
+                        const SizedBox(width: 28),
+                        buildOverlayRoundButton(
+                          icon: Icons.forward_rounded,
+                          tooltip: 'Next line',
+                          onTap: () => seekToAdjacentSubtitle(forward: true),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                      child: SizedBox(
+                        height: _menuHeight,
+                        child: SliderTheme(
+                          data: SliderTheme.of(context).copyWith(
+                            trackHeight: 3,
+                            thumbShape: const RoundSliderThumbShape(
+                                enabledThumbRadius: 6),
+                            overlayShape: const RoundSliderOverlayShape(
+                                overlayRadius: 14),
+                            inactiveTrackColor: Colors.white24,
+                          ),
+                          child: Row(
+                            children: [
+                              buildDurationAndPosition(),
+                              buildSlider(),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Round translucent button in the middle of the landscape controls.
+  Widget buildOverlayRoundButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+    double size = 30,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.black.withOpacity(0.35),
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () {
+            cancelHideTimer();
+            onTap();
+            restartHideTimer();
+          },
+          child: Padding(
+            padding: EdgeInsets.all(size * 0.35),
+            child: Icon(icon, size: size, color: Colors.white),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Fine adjustment of the subtitle timing in steps of 100 ms (as in
+  /// Manatan), saved with the other subtitle options.
+  Future<void> showSubtitleSyncSheet() async {
+    await showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          int delay = _subtitleOptionsNotifier.value.subtitleDelay;
+          void change(int value) {
+            SubtitleOptions options = _subtitleOptionsNotifier.value;
+            options.subtitleDelay = value;
+            _subtitleOptionsNotifier.value = options;
+            appModel.setSubtitleOptions(options);
+            refreshSubtitleWidget();
+            setSheetState(() {});
+          }
+
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Sincronia da legenda',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Positivo: a legenda aparece antes. Negativo: depois.',
+                    style: TextStyle(color: LinguifyColors.inkMuted),
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      OutlinedButton(
+                        onPressed: () => change(delay - 500),
+                        child: const Text('−500'),
+                      ),
+                      const SizedBox(width: 6),
+                      FilledButton.tonal(
+                        onPressed: () => change(delay - 100),
+                        child: const Text('−100'),
+                      ),
+                      SizedBox(
+                        width: 96,
+                        child: Text(
+                          '$delay ms',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      FilledButton.tonal(
+                        onPressed: () => change(delay + 100),
+                        child: const Text('+100'),
+                      ),
+                      const SizedBox(width: 6),
+                      OutlinedButton(
+                        onPressed: () => change(delay + 500),
+                        child: const Text('+500'),
+                      ),
+                    ],
+                  ),
+                  TextButton(
+                    onPressed: () => change(0),
+                    child: const Text('Zerar'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Whether the phone is held upright.
+  bool get isPortrait =>
+      MediaQuery.of(context).orientation == Orientation.portrait;
+
+  /// Spinner shown while the video buffers.
+  Widget buildBuffering() {
+    return ValueListenableBuilder<bool>(
+      valueListenable: _bufferingNotifier,
+      builder: (context, isBuffering, _) {
+        if (isBuffering) {
+          return buildLoading();
+        } else {
+          return const SizedBox.shrink();
+        }
+      },
+    );
+  }
+
+  /// Portrait layout (like Migaku, Manatan and Lexirise): the video on top,
+  /// the controls under it, and below a panel with the subtitles and,
+  /// under them, the dictionary — so the video and the subtitles are never
+  /// covered and any word stays tappable.
+  Widget buildPortraitBody() {
+    return Container(
+      color: LinguifyColors.navy950,
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            AspectRatio(
+              aspectRatio: 16 / 9,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  buildPlayer(),
+                  buildGestureArea(),
+                  buildBlurWidget(),
+                  buildBuffering(),
+                  buildCentralPlayPause(),
+                ],
+              ),
+            ),
+            buildPortraitControls(),
+            Expanded(
+              child: Column(
+                children: [
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: MediaQuery.of(context).size.height * 0.3,
+                    ),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(12, 16, 12, 8),
+                      child: Center(child: buildSubtitle()),
+                    ),
+                  ),
+                  Expanded(child: buildDictionary()),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// The player controls in portrait: the seek bar on one line and the
+  /// buttons on another, always visible.
+  Widget buildPortraitControls() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+      decoration: BoxDecoration(
+        color: theme.cardColor,
+        borderRadius: BorderRadius.circular(LinguifyColors.radiusMedium),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            height: 36,
+            child: Row(
+              children: [
+                buildSlider(),
+                buildDurationAndPosition(),
+                const Space.small(),
+              ],
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              buildStudyButton(
+                icon: Icons.skip_previous_rounded,
+                tooltip: 'Previous line / start of this line',
+                onTap: () => seekToAdjacentSubtitle(forward: false),
+              ),
+              buildPlayButton(),
+              buildStudyButton(
+                icon: Icons.skip_next_rounded,
+                tooltip: 'Next line',
+                onTap: () => seekToAdjacentSubtitle(forward: true),
+              ),
+              buildLoopButton(),
+              buildSpeedButton(),
+              buildSourceButton(),
+              buildAudioSubtitlesButton(),
+              buildOptionsButton(),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Dictionary in the player: docked to the top with the height chosen in
+  /// the options (landscape), or filling the panel under the subtitles
+  /// (portrait).
+  @override
+  Widget buildTopThreeFourths() {
+    if (isPortrait) {
+      return buildDictionaryResult();
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          height: constraints.maxHeight * appModel.playerDictionaryHeight,
+          child: buildDictionaryResult(),
+        ),
+      ),
+    );
+  }
+
+  /// Keeps the video alive when the layout changes with the orientation.
+  final GlobalKey _playerViewKey = GlobalKey();
 
   /// This renders the backing player.
   Widget buildPlayer() {
@@ -979,7 +1341,8 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
       color: Colors.black,
       child: Center(
         child: Transform.scale(
-          scale: appModel.isStretchToFill
+          key: _playerViewKey,
+          scale: appModel.isStretchToFill && !isPortrait
               ? max(_playerController.value.aspectRatio,
                       MediaQuery.of(context).size.aspectRatio) /
                   min(_playerController.value.aspectRatio,
@@ -1035,13 +1398,24 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   Widget buildGestureArea() {
     return GestureDetector(
       child: buildScrubDetectors(),
-      onTap: () {
+      onTapUp: (details) {
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
 
         /// A tap outside the open dictionary closes it (and resumes playback
         /// if it was paused for the lookup), instead of toggling the menu.
         if (isDictionaryShown) {
           onDictionaryDismiss();
+          return;
+        }
+
+        /// In portrait the controls are always shown: a tap plays / pauses.
+        /// In landscape a tap on the top part of the screen does the same
+        /// (as in Manatan) and elsewhere shows / hides the controls.
+        double height = (context.findRenderObject() as RenderBox?)?.size.height ??
+            MediaQuery.of(context).size.height;
+        if (isPortrait ||
+            (_isMenuHidden.value && details.localPosition.dy < height * 0.3)) {
+          playPause();
           return;
         }
         toggleMenuVisibility();
@@ -1055,9 +1429,12 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         }
       },
       onHorizontalDragEnd: (details) async {
+        /// Swipe right: next line. Swipe left: previous line (or the start
+        /// of the current one).
         if (_dragHorizontal) {
           _dragHorizontal = false;
-          repeatCurrentSubtitle();
+          double velocity = details.primaryVelocity ?? 0;
+          seekToAdjacentSubtitle(forward: velocity > 0);
         }
       },
       onVerticalDragStart: (details) {
@@ -1391,7 +1768,11 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
               color: active ? LinguifyColors.gold : Colors.transparent,
               borderRadius: BorderRadius.circular(LinguifyColors.radiusSmall),
             ),
-            child: Icon(icon, size: 24, color: LinguifyColors.navy),
+            child: Icon(icon,
+                size: 24,
+                color: active || isPortrait
+                    ? LinguifyColors.navy
+                    : Colors.white),
           ),
         ),
       ),
@@ -1434,9 +1815,11 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
               ),
               child: Text(
                 '${speed.toStringAsFixed(speed == speed.roundToDouble() ? 1 : 2)}×',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: LinguifyColors.navy,
+                  color: speed != 1.0 || isPortrait
+                      ? LinguifyColors.navy
+                      : Colors.white,
                 ),
               ),
             ),
@@ -1676,9 +2059,11 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
                 child: Text(
                   '${getPositionText()} / ${getDurationText()}',
                   style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
                     color: (shadowingSubtitle != null)
                         ? LinguifyColors.goldDeep
-                        : appModel.isDarkMode
+                        : (appModel.isDarkMode || !isPortrait)
                             ? Colors.white
                             : Colors.black,
                   ),
@@ -1716,7 +2101,8 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         return Expanded(
           child: Slider(
             activeColor: LinguifyColors.goldDeep,
-            inactiveColor: Theme.of(context).unselectedWidgetColor,
+            inactiveColor:
+                isPortrait ? Theme.of(context).unselectedWidgetColor : null,
             value: sliderValue,
             max: (!validPosition || isEnded)
                 ? 1.0
@@ -2503,6 +2889,35 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
           },
         ),
       JidoujishoBottomSheetOption(
+        label:
+            'Altura do dicionário (paisagem): ${(appModel.playerDictionaryHeight * 100).round()}%',
+        icon: Icons.height_rounded,
+        action: () async {
+          await showModalBottomSheet(
+            context: context,
+            useRootNavigator: true,
+            builder: (_) => JidoujishoBottomSheet(
+              scrollToExtent: false,
+              options: [
+                for (double h in const [0.35, 0.45, 0.55, 0.65])
+                  JidoujishoBottomSheetOption(
+                    label: '${(h * 100).round()}% da tela',
+                    icon: Icons.vertical_align_top_rounded,
+                    active: (appModel.playerDictionaryHeight - h).abs() < 0.01,
+                    action: () => appModel.setPlayerDictionaryHeight(h),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+      JidoujishoBottomSheetOption(
+        label:
+            'Sincronia da legenda: ${_subtitleOptionsNotifier.value.subtitleDelay} ms',
+        icon: Icons.av_timer_rounded,
+        action: showSubtitleSyncSheet,
+      ),
+      JidoujishoBottomSheetOption(
         label: 'Mídia do cartão: ${appModel.cardMediaModeLabel}',
         icon: appModel.cardMediaMode == 'image'
             ? Icons.image_rounded
@@ -2880,7 +3295,8 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
   /// belongs to: new words underlined in gold, words being learned with a
   /// soft gold background, known and ignored words left as they are.
   List<TextStyle?> getWordStatusStyles(String text) {
-    if (!appModel.isWordHighlightingEnabled) {
+    if (!appModel.isWordHighlightingEnabled ||
+        !appModel.targetLanguage.isSpaceDelimited) {
       return const [];
     }
     int version = appModel.wordStatus.version.value;
@@ -2890,7 +3306,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
 
     List<int> runes = text.runes.toList();
     List<TextStyle?> styles = List<TextStyle?>.filled(runes.length, null);
-    final RegExp letter = RegExp(r'[A-Za-zА-Яа-яЁё\u0300\u0301\-]');
+    final RegExp letter = RegExp(r"[\p{L}\p{M}\-'’]", unicode: true);
 
     TextStyle newWord = TextStyle(
       decoration: TextDecoration.underline,
@@ -2914,7 +3330,7 @@ class _PlayerSourcePageState extends BaseSourcePageState<PlayerSourcePage>
         end++;
       }
       String word = String.fromCharCodes(runes.sublist(start, end))
-          .replaceAll(RegExp(r'^-+|-+$'), '');
+          .replaceAll(RegExp(r"^[-'’]+|[-'’]+$"), '');
       if (word.length > 1) {
         String? form = appModel.dictionaryFormOfWord(word);
         if (form != null) {

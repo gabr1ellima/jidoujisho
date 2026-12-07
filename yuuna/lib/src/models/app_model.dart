@@ -142,7 +142,12 @@ class AppModel with ChangeNotifier {
   late final Box _preferences;
 
   /// Words the user marked as known, learning or ignored (stored locally).
-  late final WordStatusStore wordStatus;
+  final Map<String, WordStatusStore> _wordStatusStores = {};
+
+  /// Known / learning / ignored words of the language being studied.
+  WordStatusStore get wordStatus =>
+      _wordStatusStores[targetLanguage.languageCode] ??
+      _wordStatusStores['ru']!;
 
   /// Used for accessing persistent dictonary history. See [initialise].
   late final Box<int> _dictionaryHistory;
@@ -829,6 +834,7 @@ class AppModel with ChangeNotifier {
         JapaneseLanguage.instance,
         EnglishLanguage.instance,
         RussianLanguage.instance,
+        ...LinguifyLanguages.all,
       ],
     );
 
@@ -1239,6 +1245,7 @@ class AppModel with ChangeNotifier {
   Future<void> injectAssetLicenses() async {
     final packageNames = [
       'ebook-reader',
+      'flag-icons',
       'ipadic',
       've',
     ];
@@ -1265,7 +1272,11 @@ class AppModel with ChangeNotifier {
     /// Initialise persistent key-value store.
     await Hive.initFlutter();
     _preferences = await Hive.openBox('appModel');
-    wordStatus = await WordStatusStore.open();
+    for (String code in const [
+      'ru', 'ja', 'en', 'es', 'fr', 'de', 'it', 'uk', 'zh', 'vi', 'th'
+    ]) {
+      _wordStatusStores[code] = await WordStatusStore.open(languageCode: code);
+    }
     _dictionaryHistory = await Hive.openBox('dictionaryHistory');
 
     /// Perform startup activities unnecessary to further initialisation here.
@@ -1450,6 +1461,7 @@ class AppModel with ChangeNotifier {
   Future<void> setTargetLanguage(Language language) async {
     String localeTag = language.locale.toLanguageTag();
     await _preferences.put('target_language', localeTag);
+    _dictionaryFormCache.clear();
 
     language.initialise();
 
@@ -3540,6 +3552,19 @@ class AppModel with ChangeNotifier {
   /// Turn word highlighting in subtitles on or off.
   void toggleWordHighlighting() async {
     await _preferences.put('word_highlighting', !isWordHighlightingEnabled);
+  }
+
+  /// Height of the dictionary in the landscape player, as a fraction of the
+  /// screen (docked to the top).
+  double get playerDictionaryHeight {
+    return (_preferences.get('player_dictionary_height', defaultValue: 0.45)
+            as num)
+        .toDouble();
+  }
+
+  /// Set the height of the dictionary in the landscape player.
+  void setPlayerDictionaryHeight(double fraction) async {
+    await _preferences.put('player_dictionary_height', fraction);
   }
 
   /// What goes into the card's image field when mining from a video:

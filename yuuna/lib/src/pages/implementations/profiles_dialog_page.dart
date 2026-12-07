@@ -89,9 +89,11 @@ class _ProfilesDialogPageState extends BasePageState<ProfilesDialogPage>
           tags: [],
           order: 0,
           enhancements: AnkiMapping.defaultEnhancementsByLanguage[
-              appModel.targetLanguage.languageCountryCode],
+                  appModel.targetLanguage.languageCountryCode] ??
+              AnkiMapping.defaultEnhancementsByLanguage['ru-RU'],
           actions: AnkiMapping.defaultActionsByLanguage[
-              appModel.targetLanguage.languageCountryCode],
+                  appModel.targetLanguage.languageCountryCode] ??
+              AnkiMapping.defaultActionsByLanguage['ru-RU'],
           exportMediaTags: true,
           useBrTags: true,
           prependDictionaryNames: true,

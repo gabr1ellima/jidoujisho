@@ -92,7 +92,17 @@ class ReaderTtuSource extends ReaderMediaSource {
       return 52061;
     }
 
-    throw UnimplementedError();
+    const Map<String, int> ports = {
+      'es': 52062,
+      'fr': 52063,
+      'de': 52064,
+      'it': 52065,
+      'uk': 52066,
+      'zh': 52067,
+      'vi': 52068,
+      'th': 52069,
+    };
+    return ports[language.languageCode] ?? 52070;
   }
 
   /// Used to delay the serve if the server failed to launch last time. Makes

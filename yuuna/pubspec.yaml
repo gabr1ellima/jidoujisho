@@ -182,6 +182,7 @@ flutter:
   assets:
     - assets/licenses/
     - assets/meta/
+    - assets/flags/
     - assets/language/japanese/ipadic/
     - assets/ttu-ebook-reader/
     - assets/ttu-ebook-reader/_app/
