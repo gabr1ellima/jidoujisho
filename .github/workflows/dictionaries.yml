@@ -1,0 +1,105 @@
+name: Dictionaries
+
+# Builds the full Linguify dictionaries from open sources and publishes them
+# as assets of the "dictionaries" release:
+#   - English Wiktionary via wiktextract/kaikki.org (one file per language)
+#   - CC-CEDICT for Chinese
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dictionaries/tools/**'
+      - '.github/workflows/dictionaries.yml'
+  schedule:
+    - cron: '17 4 3 * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dictionaries
+  cancel-in-progress: true
+
+jobs:
+  wiktionary:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { code: ru, language: Russian, name: 'Русский', extra: '--supplement dictionaries/tools/supplement_ru_en.tsv --pymorphy ru' }
+          - { code: uk, language: Ukrainian, name: 'Українська', extra: '--pymorphy uk' }
+          - { code: es, language: Spanish, name: 'Español', extra: '' }
+          - { code: fr, language: French, name: 'Français', extra: '' }
+          - { code: de, language: German, name: 'Deutsch', extra: '' }
+          - { code: it, language: Italian, name: 'Italiano', extra: '' }
+          - { code: vi, language: Vietnamese, name: 'Tiếng Việt', extra: '' }
+          - { code: th, language: Thai, name: 'ไทย', extra: '' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        run: pip install wordfreq jieba pymorphy3 pymorphy3-dicts-ru pymorphy3-dicts-uk
+      - name: Download Wiktionary extract
+        run: |
+          mkdir -p work
+          curl -fL --retry 5 --retry-delay 20 -o work/data.jsonl \
+            "https://kaikki.org/dictionary/${{ matrix.language }}/kaikki.org-dictionary-${{ matrix.language }}.jsonl"
+          ls -lh work
+      - name: Build
+        run: |
+          python dictionaries/tools/build_wiktionary.py --input work/data.jsonl \
+            --lang ${{ matrix.code }} --name '${{ matrix.name }}' --out out ${{ matrix.extra }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dict-${{ matrix.code }}
+          path: out/*.zip
+
+  cedict:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install wordfreq jieba
+      - name: Download CC-CEDICT
+        run: |
+          mkdir -p work
+          curl -fL --retry 5 -o work/cedict.zip https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.zip
+          unzip -o work/cedict.zip -d work
+      - run: python dictionaries/tools/build_cedict.py --input work/cedict_ts.u8 --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dict-zh
+          path: out/*.zip
+
+  publish:
+    needs: [wiktionary, cedict]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+          pattern: dict-*
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -lh dl
+          if [ -z "$(ls dl/*.zip 2>/dev/null)" ]; then echo "nothing built"; exit 1; fi
+          NOTES="Dicionários completos do Linguify (idioma → inglês), gerados automaticamente em $(date -u +%Y-%m-%d).
+          Fontes: Wiktionary em inglês via wiktextract/kaikki.org (CC BY-SA 4.0) e CC-CEDICT (CC BY-SA 4.0).
+          No app: Dicionários → Importar → escolha o .zip do idioma."
+          if gh release view dictionaries >/dev/null 2>&1; then
+            gh release edit dictionaries --notes "$NOTES"
+          else
+            gh release create dictionaries --title "Dicionários Linguify" --notes "$NOTES" --latest=false
+          fi
+          gh release upload dictionaries dl/*.zip --clobber
